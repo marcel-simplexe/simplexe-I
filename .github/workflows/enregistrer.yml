@@ -1,0 +1,64 @@
+# Collecte et enregistreur horaires de Simplexe I (Marcel Simplexe).
+# Chaque heure : 1. collecter.py dépose dans donnees/ (branche main, donc publié par GitHub Pages) le fichier de
+# l'heure UTC achevée : vent en L1 daté de son arrivée, Kp, modifications de fr.wikipedia. La page les joue avec
+# quarante-huit heures de retard et ne se connecte à rien d'autre. 2. enregistrer.py ajoute à l'archive (branche
+# « archive ») la ligne de l'heure de tirage achevée, lue dans donnees/ comme la page la lit. Rien n'est réécrit.
+name: Enregistrer l'heure
+
+on:
+  schedule:
+    - cron: "7 * * * *"        # hh:07 UTC : l'heure UTC précédente est close, et l'heure de tirage s'est achevée à hh:02
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive
+  cancel-in-progress: false
+
+jobs:
+  enregistrer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: depot
+          fetch-depth: 30
+
+      - name: Collecter
+        run: python3 depot/outils/collecter.py depot --depuis-heures 72
+
+      - name: Publier les données
+        working-directory: depot
+        run: |
+          git config user.name "Marcel Simplexe"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add donnees
+          if git diff --cached --quiet; then echo "aucune heure nouvelle"; exit 0; fi
+          git commit -q -m "Données : $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5; do git push && exit 0; sleep $((i * 10)); git fetch --depth=30 origin main && git rebase origin/main; done
+          exit 1
+
+      - name: Ouvrir la branche d'archive
+        working-directory: depot
+        run: |
+          if git fetch --depth=1 origin archive; then
+            git worktree add -B archive ../archive FETCH_HEAD
+          else
+            git worktree add --orphan -b archive ../archive
+          fi
+
+      - name: Enregistrer
+        run: python3 depot/outils/enregistrer.py archive --depot depot --depuis-heures 72
+
+      - name: Déposer dans l'archive
+        working-directory: archive
+        run: |
+          git config user.name "Marcel Simplexe"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "rien de nouveau"; exit 0; fi
+          git commit -q -m "Archive : $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push origin archive
