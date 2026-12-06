@@ -1,0 +1,1708 @@
+{
+ "logiciel": "Simplexe I",
+ "createur": "Marcel Simplexe",
+ "tirages": [
+  {
+   "k": 1,
+   "graine": 1858,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 389.3,
+   "centre": [
+    514.2,
+    511.3
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-001_peano-tetraedre_g1858_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-001_peano-tetraedre_g1858_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 2,
+   "graine": 1859,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "le meneu' de loups",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 472.5,
+   "centre": [
+    512.8,
+    511.5
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-002_peano-cube_g1859_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-002_peano-cube_g1859_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 3,
+   "graine": 1860,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les flambettes",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 225.9,
+   "centre": [
+    512.6,
+    509.0
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-003_peano-octaedre_g1860_les-flambettes_2026-12-05",
+   "image": "tirages/origine-003_peano-octaedre_g1860_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 4,
+   "graine": 1861,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "le meneu' de loups",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 265.3,
+   "centre": [
+    508.2,
+    508.8
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-004_peano-dodecaedre_g1861_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-004_peano-dodecaedre_g1861_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 5,
+   "graine": 1862,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les fades",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 243.9,
+   "centre": [
+    513.8,
+    513.3
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-005_peano-icosaedre_g1862_les-fades_2026-12-05",
+   "image": "tirages/origine-005_peano-icosaedre_g1862_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 6,
+   "graine": 1863,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 389.1,
+   "centre": [
+    509.2,
+    509.0
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-006_peano-tetraedre_g1863_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-006_peano-tetraedre_g1863_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 7,
+   "graine": 1864,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "le meneu' de loups",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 472.2,
+   "centre": [
+    509.7,
+    510.6
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-007_peano-cube_g1864_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-007_peano-cube_g1864_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 8,
+   "graine": 1865,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les morts qui reviennent",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 225.5,
+   "centre": [
+    510.4,
+    510.6
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-008_peano-octaedre_g1865_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-008_peano-octaedre_g1865_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 9,
+   "graine": 1866,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 265.1,
+   "centre": [
+    510.3,
+    514.6
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-009_peano-dodecaedre_g1866_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-009_peano-dodecaedre_g1866_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 10,
+   "graine": 1867,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les flambettes",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 243.7,
+   "centre": [
+    508.9,
+    512.5
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-010_peano-icosaedre_g1867_les-flambettes_2026-12-05",
+   "image": "tirages/origine-010_peano-icosaedre_g1867_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 11,
+   "graine": 1868,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "les morts qui reviennent",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 389.6,
+   "centre": [
+    511.0,
+    508.3
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-011_peano-tetraedre_g1868_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-011_peano-tetraedre_g1868_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 12,
+   "graine": 1869,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "le meneu' de loups",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 472.8,
+   "centre": [
+    513.7,
+    509.9
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-012_peano-cube_g1869_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-012_peano-cube_g1869_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 13,
+   "graine": 1870,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 224.8,
+   "centre": [
+    508.4,
+    512.1
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-013_peano-octaedre_g1870_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-013_peano-octaedre_g1870_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 14,
+   "graine": 1871,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les flambettes",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 263.9,
+   "centre": [
+    510.6,
+    514.8
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-014_peano-dodecaedre_g1871_les-flambettes_2026-12-05",
+   "image": "tirages/origine-014_peano-dodecaedre_g1871_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 15,
+   "graine": 1872,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 244.5,
+   "centre": [
+    513.4,
+    512.7
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-015_peano-icosaedre_g1872_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-015_peano-icosaedre_g1872_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 16,
+   "graine": 1873,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 387.8,
+   "centre": [
+    514.0,
+    509.2
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-016_peano-tetraedre_g1873_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-016_peano-tetraedre_g1873_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 17,
+   "graine": 1874,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "le meneu' de loups",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 472.2,
+   "centre": [
+    515.6,
+    509.4
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-017_peano-cube_g1874_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-017_peano-cube_g1874_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 18,
+   "graine": 1875,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 225.6,
+   "centre": [
+    509.8,
+    510.3
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-018_peano-octaedre_g1875_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-018_peano-octaedre_g1875_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 19,
+   "graine": 1876,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les flambettes",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 265.5,
+   "centre": [
+    509.9,
+    508.4
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-019_peano-dodecaedre_g1876_les-flambettes_2026-12-05",
+   "image": "tirages/origine-019_peano-dodecaedre_g1876_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 20,
+   "graine": 1877,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 244.9,
+   "centre": [
+    509.2,
+    512.6
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-020_peano-icosaedre_g1877_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-020_peano-icosaedre_g1877_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 21,
+   "graine": 1878,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 389.2,
+   "centre": [
+    508.9,
+    510.3
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-021_peano-tetraedre_g1878_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-021_peano-tetraedre_g1878_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 22,
+   "graine": 1879,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "le meneu' de loups",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 470.3,
+   "centre": [
+    511.7,
+    508.2
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-022_peano-cube_g1879_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-022_peano-cube_g1879_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 23,
+   "graine": 1880,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les flambettes",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 225.0,
+   "centre": [
+    514.3,
+    511.4
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-023_peano-octaedre_g1880_les-flambettes_2026-12-05",
+   "image": "tirages/origine-023_peano-octaedre_g1880_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 24,
+   "graine": 1881,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 263.9,
+   "centre": [
+    510.6,
+    508.8
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-024_peano-dodecaedre_g1881_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-024_peano-dodecaedre_g1881_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 25,
+   "graine": 1882,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 243.8,
+   "centre": [
+    508.7,
+    509.9
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-025_peano-icosaedre_g1882_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-025_peano-icosaedre_g1882_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 26,
+   "graine": 1883,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "le meneu' de loups",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 390.1,
+   "centre": [
+    510.7,
+    509.2
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-026_peano-tetraedre_g1883_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-026_peano-tetraedre_g1883_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 27,
+   "graine": 1884,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les flambettes",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 472.0,
+   "centre": [
+    513.4,
+    510.3
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-027_peano-cube_g1884_les-flambettes_2026-12-05",
+   "image": "tirages/origine-027_peano-cube_g1884_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 28,
+   "graine": 1885,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 226.0,
+   "centre": [
+    510.7,
+    506.5
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-028_peano-octaedre_g1885_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-028_peano-octaedre_g1885_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 29,
+   "graine": 1886,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les morts qui reviennent",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 265.3,
+   "centre": [
+    512.5,
+    510.9
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-029_peano-dodecaedre_g1886_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-029_peano-dodecaedre_g1886_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 30,
+   "graine": 1887,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 244.0,
+   "centre": [
+    507.7,
+    514.3
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-030_peano-icosaedre_g1887_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-030_peano-icosaedre_g1887_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 31,
+   "graine": 1888,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "les flambettes",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 387.5,
+   "centre": [
+    511.4,
+    509.8
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-031_peano-tetraedre_g1888_les-flambettes_2026-12-05",
+   "image": "tirages/origine-031_peano-tetraedre_g1888_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 32,
+   "graine": 1889,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les flambettes",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 470.8,
+   "centre": [
+    512.3,
+    512.5
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-032_peano-cube_g1889_les-flambettes_2026-12-05",
+   "image": "tirages/origine-032_peano-cube_g1889_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 33,
+   "graine": 1890,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les fades",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 224.9,
+   "centre": [
+    511.0,
+    509.0
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-033_peano-octaedre_g1890_les-fades_2026-12-05",
+   "image": "tirages/origine-033_peano-octaedre_g1890_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 34,
+   "graine": 1891,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 264.9,
+   "centre": [
+    512.6,
+    509.1
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-034_peano-dodecaedre_g1891_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-034_peano-dodecaedre_g1891_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 35,
+   "graine": 1892,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les flambettes",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 243.5,
+   "centre": [
+    508.6,
+    514.3
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-035_peano-icosaedre_g1892_les-flambettes_2026-12-05",
+   "image": "tirages/origine-035_peano-icosaedre_g1892_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 36,
+   "graine": 1893,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "le meneu' de loups",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 388.8,
+   "centre": [
+    510.7,
+    509.0
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-036_peano-tetraedre_g1893_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-036_peano-tetraedre_g1893_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 37,
+   "graine": 1894,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les morts qui reviennent",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 469.4,
+   "centre": [
+    509.5,
+    511.5
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-037_peano-cube_g1894_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-037_peano-cube_g1894_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 38,
+   "graine": 1895,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les fades",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 225.5,
+   "centre": [
+    509.8,
+    511.7
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-038_peano-octaedre_g1895_les-fades_2026-12-05",
+   "image": "tirages/origine-038_peano-octaedre_g1895_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 39,
+   "graine": 1896,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 265.2,
+   "centre": [
+    513.7,
+    512.0
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-039_peano-dodecaedre_g1896_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-039_peano-dodecaedre_g1896_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 40,
+   "graine": 1897,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 244.8,
+   "centre": [
+    513.8,
+    511.5
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-040_peano-icosaedre_g1897_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-040_peano-icosaedre_g1897_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 41,
+   "graine": 1898,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "le meneu' de loups",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 388.8,
+   "centre": [
+    511.2,
+    511.3
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-041_peano-tetraedre_g1898_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-041_peano-tetraedre_g1898_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 42,
+   "graine": 1899,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les flambettes",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 470.8,
+   "centre": [
+    509.7,
+    513.8
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-042_peano-cube_g1899_les-flambettes_2026-12-05",
+   "image": "tirages/origine-042_peano-cube_g1899_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 43,
+   "graine": 1900,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les fades",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 225.5,
+   "centre": [
+    510.7,
+    509.8
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-043_peano-octaedre_g1900_les-fades_2026-12-05",
+   "image": "tirages/origine-043_peano-octaedre_g1900_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 44,
+   "graine": 1901,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les morts qui reviennent",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 264.0,
+   "centre": [
+    508.5,
+    510.6
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-044_peano-dodecaedre_g1901_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-044_peano-dodecaedre_g1901_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 45,
+   "graine": 1902,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 244.0,
+   "centre": [
+    514.8,
+    512.0
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-045_peano-icosaedre_g1902_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-045_peano-icosaedre_g1902_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 46,
+   "graine": 1903,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "les fades",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 388.0,
+   "centre": [
+    512.4,
+    510.0
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-046_peano-tetraedre_g1903_les-fades_2026-12-05",
+   "image": "tirages/origine-046_peano-tetraedre_g1903_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 47,
+   "graine": 1904,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "la Grand'Bête",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 472.3,
+   "centre": [
+    514.5,
+    516.1
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-047_peano-cube_g1904_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-047_peano-cube_g1904_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 48,
+   "graine": 1905,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 226.0,
+   "centre": [
+    510.8,
+    510.2
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-048_peano-octaedre_g1905_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-048_peano-octaedre_g1905_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 49,
+   "graine": 1906,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 265.5,
+   "centre": [
+    512.9,
+    511.3
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-049_peano-dodecaedre_g1906_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-049_peano-dodecaedre_g1906_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 50,
+   "graine": 1907,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les fades",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 243.8,
+   "centre": [
+    510.5,
+    509.2
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-050_peano-icosaedre_g1907_les-fades_2026-12-05",
+   "image": "tirages/origine-050_peano-icosaedre_g1907_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 51,
+   "graine": 1908,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 389.5,
+   "centre": [
+    511.5,
+    511.2
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-051_peano-tetraedre_g1908_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-051_peano-tetraedre_g1908_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 52,
+   "graine": 1909,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les fades",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 472.1,
+   "centre": [
+    512.3,
+    508.4
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-052_peano-cube_g1909_les-fades_2026-12-05",
+   "image": "tirages/origine-052_peano-cube_g1909_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 53,
+   "graine": 1910,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les fades",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 224.9,
+   "centre": [
+    513.1,
+    512.1
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-053_peano-octaedre_g1910_les-fades_2026-12-05",
+   "image": "tirages/origine-053_peano-octaedre_g1910_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 54,
+   "graine": 1911,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 265.0,
+   "centre": [
+    513.2,
+    515.6
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-054_peano-dodecaedre_g1911_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-054_peano-dodecaedre_g1911_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 55,
+   "graine": 1912,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 244.0,
+   "centre": [
+    517.0,
+    512.3
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-055_peano-icosaedre_g1912_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-055_peano-icosaedre_g1912_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 56,
+   "graine": 1913,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "les fades",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 387.3,
+   "centre": [
+    509.5,
+    510.3
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-056_peano-tetraedre_g1913_les-fades_2026-12-05",
+   "image": "tirages/origine-056_peano-tetraedre_g1913_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 57,
+   "graine": 1914,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les fades",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 471.7,
+   "centre": [
+    513.2,
+    511.3
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-057_peano-cube_g1914_les-fades_2026-12-05",
+   "image": "tirages/origine-057_peano-cube_g1914_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 58,
+   "graine": 1915,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les fades",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 225.9,
+   "centre": [
+    508.4,
+    511.1
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-058_peano-octaedre_g1915_les-fades_2026-12-05",
+   "image": "tirages/origine-058_peano-octaedre_g1915_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 59,
+   "graine": 1916,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "le meneu' de loups",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 265.6,
+   "centre": [
+    509.5,
+    512.6
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-059_peano-dodecaedre_g1916_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-059_peano-dodecaedre_g1916_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 60,
+   "graine": 1917,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 243.9,
+   "centre": [
+    510.8,
+    511.7
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-060_peano-icosaedre_g1917_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-060_peano-icosaedre_g1917_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 61,
+   "graine": 1918,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "le moine des étangs",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 387.2,
+   "centre": [
+    511.0,
+    510.7
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-061_peano-tetraedre_g1918_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-061_peano-tetraedre_g1918_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 62,
+   "graine": 1919,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les morts qui reviennent",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 469.3,
+   "centre": [
+    512.0,
+    512.8
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-062_peano-cube_g1919_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-062_peano-cube_g1919_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 63,
+   "graine": 1920,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les flambettes",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 224.4,
+   "centre": [
+    511.1,
+    513.7
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-063_peano-octaedre_g1920_les-flambettes_2026-12-05",
+   "image": "tirages/origine-063_peano-octaedre_g1920_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 64,
+   "graine": 1921,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "le meneu' de loups",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 265.6,
+   "centre": [
+    512.2,
+    512.2
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-064_peano-dodecaedre_g1921_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-064_peano-dodecaedre_g1921_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 65,
+   "graine": 1922,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "le meneu' de loups",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 244.8,
+   "centre": [
+    511.0,
+    510.2
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-065_peano-icosaedre_g1922_le-meneu--de-loups_2026-12-05",
+   "image": "tirages/origine-065_peano-icosaedre_g1922_le-meneu--de-loups_2026-12-05.jpg"
+  },
+  {
+   "k": 66,
+   "graine": 1923,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 388.6,
+   "centre": [
+    512.1,
+    509.9
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-066_peano-tetraedre_g1923_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-066_peano-tetraedre_g1923_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 67,
+   "graine": 1924,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "le moine des étangs",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 471.5,
+   "centre": [
+    511.9,
+    510.0
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-067_peano-cube_g1924_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-067_peano-cube_g1924_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 68,
+   "graine": 1925,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 226.1,
+   "centre": [
+    514.4,
+    513.6
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-068_peano-octaedre_g1925_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-068_peano-octaedre_g1925_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 69,
+   "graine": 1926,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 263.8,
+   "centre": [
+    510.4,
+    511.7
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-069_peano-dodecaedre_g1926_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-069_peano-dodecaedre_g1926_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 70,
+   "graine": 1927,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les fades",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 244.7,
+   "centre": [
+    511.9,
+    510.0
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-070_peano-icosaedre_g1927_les-fades_2026-12-05",
+   "image": "tirages/origine-070_peano-icosaedre_g1927_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 71,
+   "graine": 1928,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "les flambettes",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 387.3,
+   "centre": [
+    513.3,
+    509.8
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-071_peano-tetraedre_g1928_les-flambettes_2026-12-05",
+   "image": "tirages/origine-071_peano-tetraedre_g1928_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 72,
+   "graine": 1929,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les morts qui reviennent",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 469.9,
+   "centre": [
+    512.7,
+    511.1
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-072_peano-cube_g1929_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-072_peano-cube_g1929_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 73,
+   "graine": 1930,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les flambettes",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 224.5,
+   "centre": [
+    512.7,
+    512.6
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-073_peano-octaedre_g1930_les-flambettes_2026-12-05",
+   "image": "tirages/origine-073_peano-octaedre_g1930_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 74,
+   "graine": 1931,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 264.1,
+   "centre": [
+    509.5,
+    515.0
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-074_peano-dodecaedre_g1931_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-074_peano-dodecaedre_g1931_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 75,
+   "graine": 1932,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 244.7,
+   "centre": [
+    516.2,
+    513.5
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-075_peano-icosaedre_g1932_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-075_peano-icosaedre_g1932_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 76,
+   "graine": 1933,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "le moine des étangs",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 389.3,
+   "centre": [
+    508.8,
+    506.9
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-076_peano-tetraedre_g1933_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-076_peano-tetraedre_g1933_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 77,
+   "graine": 1934,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "la Grand'Bête",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 471.7,
+   "centre": [
+    512.2,
+    509.1
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-077_peano-cube_g1934_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-077_peano-cube_g1934_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 78,
+   "graine": 1935,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 226.1,
+   "centre": [
+    510.7,
+    516.5
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-078_peano-octaedre_g1935_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-078_peano-octaedre_g1935_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 79,
+   "graine": 1936,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les fades",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 265.2,
+   "centre": [
+    510.9,
+    510.8
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-079_peano-dodecaedre_g1936_les-fades_2026-12-05",
+   "image": "tirages/origine-079_peano-dodecaedre_g1936_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 80,
+   "graine": 1937,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les morts qui reviennent",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 244.4,
+   "centre": [
+    512.6,
+    511.5
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-080_peano-icosaedre_g1937_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-080_peano-icosaedre_g1937_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 81,
+   "graine": 1938,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "le moine des étangs",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 389.2,
+   "centre": [
+    511.2,
+    513.5
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-081_peano-tetraedre_g1938_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-081_peano-tetraedre_g1938_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 82,
+   "graine": 1939,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "la Grand'Bête",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 469.2,
+   "centre": [
+    514.8,
+    511.6
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-082_peano-cube_g1939_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-082_peano-cube_g1939_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 83,
+   "graine": 1940,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 225.7,
+   "centre": [
+    512.8,
+    512.4
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-083_peano-octaedre_g1940_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-083_peano-octaedre_g1940_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 84,
+   "graine": 1941,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les morts qui reviennent",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 265.6,
+   "centre": [
+    512.6,
+    511.6
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-084_peano-dodecaedre_g1941_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-084_peano-dodecaedre_g1941_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 85,
+   "graine": 1942,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 243.3,
+   "centre": [
+    515.9,
+    509.8
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-085_peano-icosaedre_g1942_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-085_peano-icosaedre_g1942_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 86,
+   "graine": 1943,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "le moine des étangs",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 387.8,
+   "centre": [
+    510.4,
+    512.9
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-086_peano-tetraedre_g1943_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-086_peano-tetraedre_g1943_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 87,
+   "graine": 1944,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "le moine des étangs",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 471.2,
+   "centre": [
+    513.9,
+    511.0
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-087_peano-cube_g1944_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-087_peano-cube_g1944_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 88,
+   "graine": 1945,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "le moine des étangs",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 225.9,
+   "centre": [
+    512.8,
+    514.1
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-088_peano-octaedre_g1945_le-moine-des-etangs_2026-12-05",
+   "image": "tirages/origine-088_peano-octaedre_g1945_le-moine-des-etangs_2026-12-05.jpg"
+  },
+  {
+   "k": 89,
+   "graine": 1946,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 263.9,
+   "centre": [
+    515.2,
+    512.2
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-089_peano-dodecaedre_g1946_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-089_peano-dodecaedre_g1946_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 90,
+   "graine": 1947,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les morts qui reviennent",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 244.0,
+   "centre": [
+    513.5,
+    510.4
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-090_peano-icosaedre_g1947_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-090_peano-icosaedre_g1947_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 91,
+   "graine": 1948,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "les fades",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 387.3,
+   "centre": [
+    512.2,
+    510.8
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-091_peano-tetraedre_g1948_les-fades_2026-12-05",
+   "image": "tirages/origine-091_peano-tetraedre_g1948_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 92,
+   "graine": 1949,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les flambettes",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 472.7,
+   "centre": [
+    513.2,
+    507.1
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-092_peano-cube_g1949_les-flambettes_2026-12-05",
+   "image": "tirages/origine-092_peano-cube_g1949_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 93,
+   "graine": 1950,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les flambettes",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 225.5,
+   "centre": [
+    509.8,
+    514.9
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-093_peano-octaedre_g1950_les-flambettes_2026-12-05",
+   "image": "tirages/origine-093_peano-octaedre_g1950_les-flambettes_2026-12-05.jpg"
+  },
+  {
+   "k": 94,
+   "graine": 1951,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "la Grand'Bête",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 265.4,
+   "centre": [
+    510.1,
+    512.4
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-094_peano-dodecaedre_g1951_la-grand-bete_2026-12-05",
+   "image": "tirages/origine-094_peano-dodecaedre_g1951_la-grand-bete_2026-12-05.jpg"
+  },
+  {
+   "k": 95,
+   "graine": 1952,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les laveuses de nuit",
+   "aura": "errante",
+   "date": "2026-12-05",
+   "rayon": 243.5,
+   "centre": [
+    511.1,
+    508.5
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-095_peano-icosaedre_g1952_les-laveuses-de-nuit_2026-12-05",
+   "image": "tirages/origine-095_peano-icosaedre_g1952_les-laveuses-de-nuit_2026-12-05.jpg"
+  },
+  {
+   "k": 96,
+   "graine": 1953,
+   "forme": "courbe de Peano (ordre 2) et tétraèdre",
+   "solide": "tétraèdre",
+   "nuit": "les morts qui reviennent",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 388.5,
+   "centre": [
+    512.9,
+    511.1
+   ],
+   "faces_visibles": 1,
+   "fichier": "origine-096_peano-tetraedre_g1953_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-096_peano-tetraedre_g1953_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 97,
+   "graine": 1954,
+   "forme": "courbe de Peano (ordre 2) et cube",
+   "solide": "cube",
+   "nuit": "les fades",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 469.2,
+   "centre": [
+    511.7,
+    512.8
+   ],
+   "faces_visibles": 3,
+   "fichier": "origine-097_peano-cube_g1954_les-fades_2026-12-05",
+   "image": "tirages/origine-097_peano-cube_g1954_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 98,
+   "graine": 1955,
+   "forme": "courbe de Peano (ordre 2) et octaèdre",
+   "solide": "octaèdre",
+   "nuit": "les fades",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 224.5,
+   "centre": [
+    510.6,
+    511.8
+   ],
+   "faces_visibles": 4,
+   "fichier": "origine-098_peano-octaedre_g1955_les-fades_2026-12-05",
+   "image": "tirages/origine-098_peano-octaedre_g1955_les-fades_2026-12-05.jpg"
+  },
+  {
+   "k": 99,
+   "graine": 1956,
+   "forme": "courbe de Peano (ordre 2) et dodécaèdre",
+   "solide": "dodécaèdre",
+   "nuit": "les morts qui reviennent",
+   "aura": "absente",
+   "date": "2026-12-05",
+   "rayon": 264.3,
+   "centre": [
+    508.8,
+    511.2
+   ],
+   "faces_visibles": 6,
+   "fichier": "origine-099_peano-dodecaedre_g1956_les-morts-qui-reviennent_2026-12-05",
+   "image": "tirages/origine-099_peano-dodecaedre_g1956_les-morts-qui-reviennent_2026-12-05.jpg"
+  },
+  {
+   "k": 100,
+   "graine": 1957,
+   "forme": "courbe de Peano (ordre 2) et icosaèdre",
+   "solide": "icosaèdre",
+   "nuit": "les flambettes",
+   "aura": "fixe",
+   "date": "2026-12-05",
+   "rayon": 244.1,
+   "centre": [
+    511.2,
+    509.5
+   ],
+   "faces_visibles": 10,
+   "fichier": "origine-100_peano-icosaedre_g1957_les-flambettes_2026-12-05",
+   "image": "tirages/origine-100_peano-icosaedre_g1957_les-flambettes_2026-12-05.jpg"
+  }
+ ],
+ "fusion": "origine.jpg (outils/fondre_origine.py)",
+ "procede": "outils/tirer_origine.py, outils/procede_composite.py (variante composite du procédé simplexe)"
+}

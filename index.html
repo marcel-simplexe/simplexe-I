@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simplexe I</title>
+<meta name="referrer" content="no-referrer">
+<style>
+/* VOICE  : aucune. L'image seule ; un mot pour qui veut savoir.
+   IDEA   : une carte de l'encyclopédie, où chaque article a sa place sur une courbe qui remplit l'espace.
+   PICTURE: la courbe de Peano selon le procédé simplexe, plein écran, formée et déformée par Wikipédia.
+   COLOUR : la nuit tirée des Légendes rustiques ; une seule chaleur, la flambette.
+   LAYOUT : rien autour. La documentation est un voile qu'on lève et qu'on referme. */
+:root{color-scheme:dark;--nuit:#0b0a09;--encre:#e6e1da;--doux:#9b958d;--flamme:#e8a35a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--nuit);overflow:hidden}
+body{color:var(--encre);font:17px/1.6 "Cormorant Garamond","EB Garamond",Garamond,Georgia,serif;transition:background 6s}
+body.repos{cursor:none}
+#monde{position:fixed;inset:0;overflow:hidden;transition:background 6s}
+.carre{position:absolute;width:min(100vw,100vh);height:min(100vw,100vh);left:50%;top:50%;transform:translate(-50%,-50%);transition:transform 1.8s cubic-bezier(.45,0,.2,1)}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 6s ease}
+.scene.vue{opacity:1}
+.L{position:absolute;inset:0;will-change:transform,opacity}
+.L-lueur{width:82%;height:82%;inset:auto;left:0;top:0;border-radius:50%}
+.pli{position:absolute;inset:0;opacity:0;transition:opacity 3s ease}
+.pli.vue{opacity:1}
+.plein{position:absolute;inset:0;width:100%;height:100%}
+.large{position:absolute}
+.fl,.ev,.evb{position:absolute;will-change:transform,opacity}
+.L-memoire canvas{position:absolute;inset:0;width:100%;height:100%}
+/* l'épreuve de l'heure : un voile de lumière sous la courbe */
+.L-epreuve{mix-blend-mode:screen;opacity:0}
+.voile-epreuve{position:absolute;left:-17.5%;top:-17.5%;width:135%;height:135%;filter:blur(.8px) contrast(1.8) brightness(.8);-webkit-mask-image:radial-gradient(closest-side,#000 48%,transparent 92%);mask-image:radial-gradient(closest-side,#000 48%,transparent 92%)}
+/* la mémoire grave : en creux sur la craie, en clair dans la nuit */
+.L-memoire{mix-blend-mode:exclusion}
+/* l'origine : la fusion des cent tirages, d'où part la dérive ; ses bords se perdent dans la nuit */
+#origine{position:absolute;inset:0;opacity:0;transition:opacity 5s ease;}
+#origine.vue{opacity:1}
+#origineCorps{position:absolute;inset:0;will-change:opacity,transform}
+#origineCorps .plein{position:absolute;inset:0;width:100%;height:100%}
+#derive{position:absolute;inset:0;will-change:opacity}
+#evenements{position:absolute;inset:0;pointer-events:none;z-index:2}
+#evRot{position:absolute;inset:0;will-change:transform}
+@keyframes secousse{0%{transform:none}12%{transform:translate(-6px,3px) rotate(-.7deg)}30%{transform:translate(5px,-3px) rotate(.5deg)}55%{transform:translate(-2px,1px) rotate(-.2deg)}100%{transform:none}}
+#monde.secoue .scene.vue,#monde.secoue #evenements{animation:secousse 1.2s ease-out}
+/* le seul mot */
+/* le titre, presque effacé, puis le seul lien ; en caractères du premier web : la police par défaut des navigateurs */
+#signe{position:fixed;right:clamp(14px,2.2vw,30px);bottom:clamp(10px,1.8vw,24px);z-index:5;font:15px/1 "Times New Roman",Times,serif;color:var(--encre);white-space:nowrap}
+#titre{opacity:.17;padding:12px 0;transition:opacity 1.2s}
+#lien{color:var(--encre);opacity:.38;text-decoration:none;padding:12px 6px 12px 8px;transition:opacity 1.2s}
+#lien:hover,#lien:focus-visible{opacity:.9;outline:none}
+body.repos #lien{opacity:.12}
+body.repos #titre{opacity:.1}
+@media (prefers-reduced-motion:reduce){.scene,.pli{transition:none}#monde.secoue .scene.vue,#monde.secoue #evenements{animation:none}}
+</style>
+</head>
+<body>
+<div id="monde" role="img" aria-label="Simplexe I, carte encyclopédique : la courbe de Peano et les solides de Platon selon le procédé simplexe, formés et déformés par les modifications de Wikipédia et le vent solaire d'il y a deux jours ; un clic donne la musique de fond">
+  <div class="carre" id="carre"><div id="origine" aria-hidden="true"><div id="origineCorps"></div></div><div id="derive"></div><div id="evenements" aria-hidden="true"><div id="evRot"></div></div></div>
+</div>
+<div id="signe"><span id="titre">simplexe-I</span><a id="lien" href="pieces/simplexe-i-pieces-ecrites.zip" download="simplexe-i-pieces-ecrites.zip">doc</a></div>
+<script>
+{
+/* [AUDIT] BLOC 1 · LE LOGICIEL ENTIER
+   Procédé simplexe, données rejouées du dépôt (vent, Kp, Wikipédia, avec 48 h de retard), mémoire locale, origine, veillée
+   (musique de fond), page. Entrées non fiables : les fichiers de donnees/, le corpus musical et le stockage local (voir
+   [AUDIT:ENTREE]). Points à relire : lireIndex(), lireHeure(), heureJouee(), lireCorpus(), relireMemoire(). */
+const VERSION_APP = "1.9.2";
+const NOM_APP = "Simplexe I";
+// =================================================================== la forme
+const N = 1024, ECLATS = 700, H = 0.8660;
+const BERRY = {nom: "Nohant", lat: 46.625, lon: 1.977};
+const L1_KM = 1.5e6;
+const PEANO = [[804.6,327.4],[806.5,192.0],[853.5,193.8],[850.6,377.1],[723.5,376.7],[723.7,215.9],[694.1,220.3],[692.3,565.9],[727.0,570.2],[726.7,408.2],[856.1,406.1],[855.4,852.0],[724.1,851.0],[725.1,696.4],[692.6,695.0],[695.4,852.5],[567.8,850.6],[564.9,692.8],[536.9,694.1],[534.7,853.8],[408.6,852.0],[410.6,410.0],[534.3,409.3],[536.0,569.8],[568.9,566.3],[570.4,216.1],[535.3,219.9],[533.7,377.0],[406.1,378.1],[410.4,218.8],[379.3,217.3],[378.3,377.7],[250.6,376.8],[252.2,221.0],[218.2,219.4],[215.7,568.8],[251.0,570.5],[252.0,407.5],[376.4,409.8],[374.2,853.0],[248.1,851.0],[247.5,696.1],[216.1,693.0],[217.7,831.7],[168.2,829.1],[171.0,649.2],[299.6,649.1],[296.4,805.1],[328.6,807.9],[332.2,454.4],[295.8,454.8],[296.1,615.1],[171.3,613.7],[167.8,170.3],[296.9,171.2],[300.4,330.6],[329.6,330.2],[330.5,168.1],[458.8,172.4],[458.7,331.3],[487.5,328.9],[485.8,171.6],[612.5,168.2],[613.4,613.1],[487.2,612.5],[485.2,454.4],[454.1,455.6],[453.6,807.9],[488.9,803.5],[486.7,646.0],[614.4,644.6],[617.3,808.6],[646.7,805.5],[644.4,644.5],[772.9,645.5],[775.9,803.6],[802.8,808.3],[805.8,454.3],[774.1,453.6],[774.1,618.0],[649.1,616.3],[645.5,170.0],[771.9,172.4],[774.1,331.1]];
+// =================================================================== le hasard réglé
+function Hasard(graine){
+  let a = graine >>> 0;
+  const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const o = {random: r, uniform: (x, y) => x + (y - x) * r(), choice: l => l[Math.floor(r() * l.length)],
+    sample(l, k){ const c = l.slice(), out = []; for (let i = 0; i < k; i++) out.push(c.splice(Math.floor(r() * c.length), 1)[0]); return out; },
+    gauss(m, s){ const u = 1 - r(), v = r(); return m + s * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }};
+  return o;
+}
+function empreinte(s){ let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) % 100000; }
+
+// =================================================================== géométrie (port de simplexe_genimg.py)
+const croix = (a, b, c) => (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
+const dans = (p, a, b, c) => croix(a,b,p) >= 0 && croix(b,c,p) >= 0 && croix(c,a,p) >= 0;
+const aire = p => p.reduce((s, q, i) => s + q[0]*p[(i+1)%p.length][1] - p[(i+1)%p.length][0]*q[1], 0) / 2;
+function triangulation(poly){
+  let pts = poly.slice(); if (aire(pts) < 0) pts.reverse();
+  const out = [];
+  while (pts.length > 3) {
+    let coupe = false;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[(i-1+pts.length)%pts.length], b = pts[i], c = pts[(i+1)%pts.length];
+      if (croix(a,b,c) <= 0) continue;
+      if (pts.some(p => p !== a && p !== b && p !== c && dans(p,a,b,c))) continue;
+      out.push([a,b,c]); pts.splice(i,1); coupe = true; break;
+    }
+    if (!coupe) break;
+  }
+  out.push(pts.slice(0,3));
+  return out;
+}
+const centre = t => [(t[0][0]+t[1][0]+t[2][0])/3, (t[0][1]+t[1][1]+t[2][1])/3];
+function tourne(p, c, deg){ const r = deg*Math.PI/180, x = p[0]-c[0], y = p[1]-c[1]; return [c[0]+x*Math.cos(r)-y*Math.sin(r), c[1]+x*Math.sin(r)+y*Math.cos(r)]; }
+function applique(p, ch){ for (let i = ch.length-1; i >= 0; i--) p = tourne(p, ch[i][0], ch[i][1]); return p; }
+const tri = (t, ch) => t.map(p => applique(p, ch));
+const pts = t => t.map(p => p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+const leLong = (p, q, i, n) => [p[0]+(q[0]-p[0])*i/n, p[1]+(q[1]-p[1])*i/n];
+const f1 = x => x.toFixed(1);
+
+function Procede(poids, prof, rng, facteur){
+  const s = poids[0]+poids[1]+poids[2], al = poids[0]/s, be = poids[1]/s, ga = poids[2]/s;
+  const ampl = {1:16, 2:24, 3:34, 4:40};
+  const pied = (p, q, wp, wq) => [(wp*p[0]+wq*q[0])/(wp+wq), (wp*p[1]+wq*q[1])/(wp+wq)];
+  const fuite = t => [al*t[0][0]+be*t[1][0]+ga*t[2][0], al*t[0][1]+be*t[1][1]+ga*t[2][1]];
+  const enfants = ([a,b,c]) => { const ab = pied(a,b,al,be), bc = pied(b,c,be,ga), ca = pied(c,a,ga,al); return [[a,ab,ca],[ab,b,bc],[ca,bc,c]]; };
+  function arbre(base){
+    const niv = {0: [[base, []]]};
+    for (let k = 1; k <= prof; k++) {
+      niv[k] = [];
+      for (const [t, ch] of niv[k-1]) for (const e of enfants(t)) {
+        // le vent ne change pas le tirage, il en écarte ou en resserre les angles
+        const ang = ampl[k] ? facteur * rng.uniform(-ampl[k], ampl[k]) : 0;
+        niv[k].push([e, ch.concat([[centre(e), ang]])]);
+      }
+    }
+    return niv;
+  }
+  return {fuite, arbre};
+}
+
+// =================================================================== la chromation
+const NUITS = {
+  "les laveuses de nuit":   {sol:[190,.22,.075], lune:[185,.10,.66], image:[175,.06,.76], brume:[180,.10,.80], flamme:[56,.62,.83]},
+  "le meneu' de loups":     {sol:[150,.20,.065], lune:[120,.08,.60], image:[95,.07,.75],  brume:[110,.10,.78], flamme:[40,.72,.76]},
+  "la Grand'Bête":          {sol:[28,.24,.060],  lune:[35,.10,.58],  image:[38,.08,.72],  brume:[30,.09,.74],  flamme:[24,.78,.70]},
+  "les flambettes":         {sol:[172,.25,.060], lune:[160,.08,.62], image:[150,.05,.76], brume:[160,.08,.78], flamme:[48,.85,.80]},
+  "le moine des étangs":    {sol:[255,.14,.070], lune:[250,.08,.64], image:[240,.05,.74], brume:[260,.08,.78], flamme:[68,.60,.78]},
+  "les fades":              {sol:[200,.12,.090], lune:[195,.07,.72], image:[190,.04,.80], brume:[200,.06,.84], flamme:[52,.45,.86]},
+  "les morts qui reviennent": {sol:[210,.06,.070], lune:[210,.04,.70], image:[200,.03,.78], brume:[210,.04,.82], flamme:[62,.40,.88]},
+};
+function tsl(h, s, l){
+  h = ((h % 360) + 360) % 360 / 360;
+  const v = (m1, m2, x) => { x = ((x % 1) + 1) % 1; if (x < 1/6) return m1+(m2-m1)*x*6; if (x < .5) return m2; if (x < 2/3) return m1+(m2-m1)*(2/3-x)*6; return m1; };
+  let r, g, b;
+  if (s === 0) r = g = b = l; else { const m2 = l <= .5 ? l*(1+s) : l+s-l*s, m1 = 2*l-m2; r = v(m1,m2,h+1/3); g = v(m1,m2,h); b = v(m1,m2,h-1/3); }
+  return "#" + [r,g,b].map(c => Math.round(Math.max(0, Math.min(1, c))*255).toString(16).padStart(2,"0")).join("").toUpperCase();
+}
+function chromation(rng){
+  const nom = rng.choice(Object.keys(NUITS).sort());
+  const n = {}; for (const k in NUITS[nom]) n[k] = NUITS[nom][k].slice();
+  for (const k in n) { n[k][0] += rng.uniform(-14,14); n[k][1] *= rng.uniform(.8,1.2); n[k][2] += rng.uniform(-.03,.03); }
+  const {sol, lune, image, brume, flamme: fl} = n;
+  sol[2] = Math.min(sol[2], .10); sol[1] = Math.min(sol[1], .28);
+  fl[0] = Math.max(20, Math.min(70, fl[0])); fl[1] = Math.max(fl[1], .4);
+  for (const v of [lune, image, brume]) { v[1] = Math.min(v[1], .12); v[0] = v[0] + (sol[0]-v[0])*.35; }
+  image[2] = Math.max(image[2], sol[2]+.6);
+  return [nom, {
+    nuit: [tsl(sol[0],sol[1],sol[2]*1.35), tsl(...sol), tsl(sol[0],sol[1],sol[2]*.7)],
+    lune: tsl(...lune), image: tsl(...image), encre: tsl(sol[0],.1,.05),
+    clair: tsl(image[0],.2,.94), craie: tsl(brume[0],.1,.82), bord: tsl(brume[0],.14,.86),
+    brume: [tsl(...brume), tsl(brume[0],brume[1],brume[2]-.05), tsl(brume[0],brume[1]*.7,brume[2]+.05)],
+    brume_trait: tsl(brume[0],brume[1],brume[2]+.04),
+    flamme: tsl(...fl), brume_chaude: tsl(fl[0],fl[1]*.45,.81), trait_chaud: tsl(fl[0],fl[1]*.5,.84), fond: tsl(sol[0],sol[1],sol[2]*.7)}];
+}
+
+// =================================================================== le rendu
+function recursion(){
+  const out = [`<polygon id="f0" points="0.5,0 1,${H} 0,${H}" vector-effect="non-scaling-stroke"/>`];
+  for (let k = 1; k < 7; k++) out.push(`<g id="f${k}"><use href="#f${k-1}" transform="translate(0.25 0) scale(0.5)"/><use href="#f${k-1}" transform="translate(0 ${(H/2).toFixed(4)}) scale(0.5)"/><use href="#f${k-1}" transform="translate(0.5 ${(H/2).toFixed(4)}) scale(0.5)"/></g>`);
+  return out.join("\n");
+}
+function motif(id, s, niv, rot, col){
+  const h = s*H;
+  return `<pattern id="${id}" width="${s}" height="${2*h}" patternUnits="userSpaceOnUse" patternTransform="rotate(${rot})"><g fill="${col}"><use href="#f${niv}" transform="scale(${s})"/><use href="#f${niv}" transform="translate(${s/2} ${h}) scale(${s})"/><use href="#f${niv}" transform="translate(${-s/2} ${h}) scale(${s})"/></g></pattern>`;
+}
+function flambette(x, y, r, o, rng, col){
+  const t = Math.max(5, r*7.5), R = Math.round(rng.uniform(-180,180)), niv = t < 14 ? 3 : 4;
+  return {x, y, t, R, o, niv, s: `<use href="#f${niv}" transform="translate(${f1(x)} ${f1(y)}) rotate(${R}) translate(${f1(-t/2)} ${f1(-t*.577)}) scale(${f1(t)})" fill="${col}" opacity="${o.toFixed(2)}"/>`};
+}
+
+// le bloc de 3 × 3 cases (une des neuf courbes d'ordre 1) où tombe un point
+function blocDe(p){ const pas = N*.62/8, o = (N - pas*8)/2, g = v => Math.min(2, Math.max(0, Math.floor(Math.round((v - o)/pas)/3))); return g(p[0]) + 3*g(p[1]); }
+// P : les réglages venus du flux (voir regler()) ; E : l'étendue de l'écran autour du carré de la figure
+function construire(graine, P, E = {ox: 0, oy: 0, SW: N, SH: N}){
+  const rng = Hasard(graine);
+  const bases = triangulation(PEANO);
+  const prof = Math.min(5, Math.max(2, Math.floor(Math.log(1500/bases.length)/Math.log(3))));
+  const proc = Procede([.23,.515,.255], prof, rng, P.dislocation);
+  const [nomNuit, C] = chromation(Hasard(graine*31));
+  const principal = bases.reduce((m, t) => Math.abs(croix(...t)) > Math.abs(croix(...m)) ? t : m);
+  const D = proc.fuite(principal);
+  // centre du ruban (milieu de son enveloppe) : la figure tourne et respire autour du centre de l'image
+  const xs = PEANO.map(p => p[0]), ys = PEANO.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs))/2, cy = (Math.min(...ys) + Math.max(...ys))/2;
+  const arbres = bases.map(b => proc.arbre(b));
+  const niveaux = a => [1,2,3].filter(k => a[k]);
+  const clip = arbres.flatMap(a => a[prof].map(([t,ch]) => `<polygon points="${pts(tri(t,ch))}"/>`)).join("\n");
+  const ombres = arbres.flatMap(a => niveaux(a).flatMap(k => a[k].map(([t,ch]) => { const F = applique(proc.fuite(t), ch); return `<circle cx="${f1(F[0])}" cy="${f1(F[1])}" r="${f1(Math.sqrt(Math.abs(croix(...t))/2)*.55)}" fill="url(#mLocal)"/>`; }))).join("");
+  const fans = [];
+  for (const a of arbres) [[6,1.5,.32],[4,1.0,.2]].forEach(([m,w,o], k) => {
+    for (const [t,ch] of a[k]) {
+      const F = applique(proc.fuite(t), ch), tt = tri(t,ch), bouts = [];
+      for (let j = 0; j < 3; j++) for (let i = 0; i < m; i++) bouts.push(leLong(tt[j], tt[(j+1)%3], i, m));
+      fans.push(`<path d="${bouts.map(([x,y]) => `M${f1(F[0])} ${f1(F[1])} L${f1(x)} ${f1(y)}`).join(" ")}" stroke-width="${w}" stroke-opacity="${o}"/>`);
+    }
+  });
+  const contours = [[1,2.2,.9,"90 26 210 14 60 80 140 40"],[2,1.3,.45,"30 22 70 60 12 34"]].map(([k,w,o,tir]) => {
+    const d = arbres.flatMap(a => a[k].map(([t,ch]) => { const q = tri(t,ch); return `M${f1(q[0][0])} ${f1(q[0][1])} L${f1(q[1][0])} ${f1(q[1][1])} L${f1(q[2][0])} ${f1(q[2][1])} Z`; })).join(" ");
+    return `<path stroke-dasharray="${tir}" d="${d}" stroke-width="${w}" stroke-opacity="${(o*P.craie).toFixed(2)}"/>`;
+  }).join("\n");
+  const bord = PEANO.map((p,i) => { const q = PEANO[(i+1)%PEANO.length]; return `M${f1(p[0])} ${f1(p[1])} L${f1(q[0])} ${f1(q[1])}`; }).join(" ");
+  // les neuf blocs de la courbe (ses neuf courbes d'ordre 1) : la figure se découpe selon eux, pour bouger morceau par morceau
+  const morceaux = Array.from({length: 9}, (_, c) => ({c, clip: [], fans: [], cont: [[], []], bord: [], box: [Infinity, Infinity, -Infinity, -Infinity], piv: [0, 0], n: 0}));
+  const etend = (m, p) => { m.box[0] = Math.min(m.box[0], p[0]); m.box[1] = Math.min(m.box[1], p[1]); m.box[2] = Math.max(m.box[2], p[0]); m.box[3] = Math.max(m.box[3], p[1]); };
+  arbres.forEach((a, i) => {
+    const cb = centre(bases[i]), m = morceaux[blocDe(cb)];
+    m.piv[0] += cb[0]; m.piv[1] += cb[1]; m.n++;
+    for (const [t, ch] of a[prof]) { const q = tri(t, ch); q.forEach(p => etend(m, p)); m.clip.push(`<polygon points="${pts(q)}"/>`); }
+    [[6,1.5,.32],[4,1.0,.2]].forEach(([mm,w,o], k) => {
+      for (const [t, ch] of a[k]) {
+        const F = applique(proc.fuite(t), ch), tt = tri(t, ch), bouts = [];
+        for (let j = 0; j < 3; j++) for (let ii = 0; ii < mm; ii++) bouts.push(leLong(tt[j], tt[(j+1)%3], ii, mm));
+        m.fans.push(`<path d="${bouts.map(([x,y]) => `M${f1(F[0])} ${f1(F[1])} L${f1(x)} ${f1(y)}`).join(" ")}" stroke-width="${w}" stroke-opacity="${o}"/>`);
+      }
+    });
+    [1, 2].forEach((k, j) => { for (const [t, ch] of a[k]) { const q = tri(t, ch); q.forEach(p => etend(m, p)); m.cont[j].push(`M${f1(q[0][0])} ${f1(q[0][1])} L${f1(q[1][0])} ${f1(q[1][1])} L${f1(q[2][0])} ${f1(q[2][1])} Z`); } });
+  });
+  PEANO.forEach((p, i) => { const q = PEANO[(i+1)%PEANO.length], m = morceaux[blocDe([(p[0]+q[0])/2, (p[1]+q[1])/2])]; etend(m, p); etend(m, q); m.bord.push(`M${f1(p[0])} ${f1(p[1])} L${f1(q[0])} ${f1(q[1])}`); });
+  const contoursDe = (d1, d2) => [[d1,2.2,.9,"90 26 210 14 60 80 140 40"],[d2,1.3,.45,"30 22 70 60 12 34"]].map(([d,w,o,tir]) => `<path stroke-dasharray="${tir}" d="${d}" stroke-width="${w}" stroke-opacity="${(o*P.craie).toFixed(2)}"/>`).join("\n");
+  // les flambettes
+  let lieux = [];
+  for (const a of arbres) for (const k of niveaux(a))
+    for (const [t,ch] of rng.sample(a[k], Math.min(a[k].length, {1:1,2:2,3:2}[k])))
+      lieux.push([applique(proc.fuite(t), ch), {1:2.8,2:1.8,3:1.2}[k], rng.uniform(.4,.85)]);
+  for (let i = 0; i < PEANO.length; i++) for (let j = 0; j < (PEANO.length > 4 ? 2 : 3); j++)
+    lieux.push([leLong(PEANO[i], PEANO[(i+1)%PEANO.length], rng.uniform(.1,.9), 1), rng.uniform(1,2.4), rng.uniform(.35,.75)]);
+  lieux = lieux.slice(0, 28);
+  const flam = [], traines = [], braises = [];
+  for (const [[x,y], r, o] of lieux) {
+    const a = rng.uniform(0, 2*Math.PI), dist = rng.uniform(25,95);
+    const nx = x + dist*Math.cos(a), ny = y + dist*Math.sin(a);
+    const L = rng.uniform(26,70), a2 = a + Math.PI + rng.uniform(-.6,.6);
+    const bx = nx + L*Math.cos(a2), by = ny + L*Math.sin(a2);
+    traines.push(`<path d="M${f1(nx)} ${f1(ny)} Q ${f1((nx+bx)/2+rng.uniform(-18,18))} ${f1((ny+by)/2+rng.uniform(-18,18))} ${f1(bx)} ${f1(by)}" stroke-width="${f1(Math.max(.5,r*.45))}" stroke-opacity="${Math.min(.45,o*.5).toFixed(2)}"/>`);
+    // sans pesanteur : chaque flambette dérive dans sa propre direction
+    const dx = Math.cos(a)*dist*.35, dy = Math.sin(a)*dist*.35;
+    const duree = P.derive*rng.uniform(.7,1.3), u = flambette(nx, ny, r, o, rng, C.flamme);
+    flam.push(u.s);
+    braises.push({...u, dx, dy, duree});
+  }
+  for (let i = 0; i < 5; i++) {
+    const x = rng.uniform(.15*N,.86*N), y = rng.uniform(.14*N,.88*N);
+    const dx = rng.uniform(-30,30), dy = rng.uniform(-30,30), duree = P.derive*1.4;
+    const r = rng.uniform(.7,1.6), u = flambette(x, y, r, rng.uniform(.25,.55), rng, C.flamme);
+    flam.push(u.s);
+    braises.push({...u, dx, dy, duree});
+  }
+  const uD = flambette(D[0], D[1], 5.5, 1, rng, C.flamme);
+  flam.push(uD.s);
+  braises.push({...uD, fixe: true});
+  // la brume
+  const page = p => tourne(p, [cx,cy], P.rotation);
+  function eclat(x, y, taille, aplat, chaud, poids){
+    const niv = rng.choice([2,3,3,4,4,5,5]);
+    const t = `translate(${Math.round(x)} ${Math.round(y)}) rotate(${Math.round(rng.uniform(-180,180))}) skewX(${Math.round(rng.uniform(-42,42))}) scale(${f1(taille*rng.uniform(.9,2.0))} ${f1(taille*rng.uniform(.22,.85))})`;
+    if (aplat) { const col = chaud ? C.brume_chaude : rng.choice(C.brume); return `<use href="#f${niv}" transform="${t}" fill="${col}" opacity="${(rng.uniform(.05,.14)*poids).toFixed(3)}"/>`; }
+    const col = chaud ? C.trait_chaud : C.brume_trait;
+    return `<use href="#f${niv}" transform="${t}" fill="none" stroke="${col}" stroke-width="${f1(rng.uniform(.4,1.0))}" opacity="${Math.min(.55, rng.uniform(.14,.34)*poids).toFixed(2)}"/>`;
+  }
+  const vert = y => y/N*E.SH - E.oy;   // les strates (étangs en bas) suivent la hauteur de l'écran
+  function bande(){ const u = rng.random(); let y; if (u < .45) y = rng.uniform(.66*N,1.02*N); else if (u < .75) y = rng.uniform(.47*N,.68*N); else if (u < .92) y = rng.uniform(.25*N,.49*N); else y = rng.uniform(-.02*N,.27*N); return vert(y); }
+  const dens = Math.min(1.8, Math.max(E.SW, E.SH)/N);
+  const fond = [];
+  for (let i = 0; i < Math.floor(ECLATS*.7*dens); i++) fond.push(eclat(rng.uniform(-.1*N - E.ox, N + E.ox), bande(), rng.choice([24,36,50,70,100,140,200,280]), i%5 < 3, false, 1));
+  const centres = lieux.map(l => page(l[0])).concat([page(D)]);
+  for (let i = 0; i < Math.floor(ECLATS*.3); i++) {
+    const [x,y] = centres[i % centres.length], d = Math.abs(rng.gauss(0,40)), a = rng.uniform(0, 2*Math.PI);
+    fond.push(eclat(x+d*Math.cos(a), y+d*Math.sin(a), rng.choice([10,16,24,34,50]), i%3 !== 0, true, 1.6));
+  }
+  const devant = [];
+  for (let i = 0; i < 44; i++) devant.push(eclat(rng.uniform(.12*N - E.ox*.6, .88*N + E.ox*.6), vert(rng.uniform(.3*N,.94*N)), rng.choice([30,45,70,100,150]), rng.random() < .6, false, .6));
+
+  const T = P.torsion;
+  const defs = [recursion(), motif("gGros",72,6,0,C.encre), motif("gMoyen",26,5,9,C.encre), motif("gFin",9,4,-13,C.encre), motif("gClair",15,4,21,C.clair),
+  `<filter id="sMain" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="2" seed="2" result="f"/><feDisplacementMap in="d" in2="f" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>`,
+  `<filter id="sBord" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.8"/></filter>`,
+  `<filter id="sBave" x="-80%" y="-80%" width="260%" height="260%"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.4"/></filter>`,
+  `<filter id="nFlamme" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="h"/><feMerge><feMergeNode in="h"/><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+  `<filter id="nRonge" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="4" seed="44"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.4 0 0 0 ${P.voile.toFixed(3)}"/></filter>`,
+  `<filter id="bTorsion" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.0032 0.0055" numOctaves="2" seed="58" result="n1"/><feDisplacementMap in="SourceGraphic" in2="n1" scale="${f1(T)}" xChannelSelector="R" yChannelSelector="G" result="d1"/><feTurbulence type="fractalNoise" baseFrequency="0.011 0.006" numOctaves="2" seed="1858" result="n2"/><feDisplacementMap in="d1" in2="n2" scale="${f1(T*.5)}" xChannelSelector="G" yChannelSelector="B" result="d2"/><feTurbulence type="turbulence" baseFrequency="0.024" numOctaves="2" seed="7" result="n3"/><feDisplacementMap in="d2" in2="n3" scale="${f1(T*.17)}" xChannelSelector="B" yChannelSelector="R" result="d3"/><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="1" seed="3" result="f"/><feDisplacementMap in="d3" in2="f" scale="4" xChannelSelector="G" yChannelSelector="R"/></filter>`,
+  `<linearGradient id="nNuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.nuit[0]}"/><stop offset="0.55" stop-color="${C.nuit[1]}"/><stop offset="1" stop-color="${C.nuit[2]}"/></linearGradient>`,
+  `<radialGradient id="mLocal"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>`,
+  `<mask id="kRonge" maskUnits="userSpaceOnUse" x="0" y="0" width="${N}" height="${N}"><rect x="0" y="0" width="${N}" height="${N}" filter="url(#nRonge)"/></mask>`,
+  `<radialGradient id="nLune" gradientUnits="userSpaceOnUse" cx="${Math.round(P.lueur.x*N)}" cy="${Math.round(P.lueur.y*N)}" r="${Math.round(.41*N)}"><stop offset="0" stop-color="${C.lune}" stop-opacity="${(.32*P.lueur.force).toFixed(3)}"/><stop offset="0.45" stop-color="${C.lune}" stop-opacity="${(.1*P.lueur.force).toFixed(3)}"/><stop offset="1" stop-color="${C.lune}" stop-opacity="0"/></radialGradient>`,
+  `<radialGradient id="mNoir" gradientUnits="userSpaceOnUse" cx="${Math.round(D[0])}" cy="${Math.round(D[1])}" r="330"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.35" stop-color="#9A9A9A"/><stop offset="0.8" stop-color="#202020"/><stop offset="1" stop-color="#000000"/></radialGradient>`,
+  `<radialGradient id="mMoyen" gradientUnits="userSpaceOnUse" cx="${Math.round(D[0])}" cy="${Math.round(D[1])}" r="400"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#B0B0B0"/><stop offset="1" stop-color="#404040"/></radialGradient>`,
+  `<linearGradient id="mJour" gradientUnits="userSpaceOnUse" x1="${.24*N}" y1="${.22*N}" x2="${.68*N}" y2="${.68*N}"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#3A3A3A"/><stop offset="1" stop-color="#000000"/></linearGradient>`,
+  `<linearGradient id="mOmbre" gradientUnits="userSpaceOnUse" x1="${.24*N}" y1="${.22*N}" x2="${.76*N}" y2="${.7*N}"><stop offset="0" stop-color="#000000"/><stop offset="0.6" stop-color="#202020"/><stop offset="1" stop-color="#C8C8C8"/></linearGradient>`,
+  `<mask id="kNoir" maskUnits="userSpaceOnUse" x="0" y="0" width="${N}" height="${N}"><rect width="${N}" height="${N}" fill="url(#mNoir)"/>${ombres}</mask>`,
+  ["Moyen","Jour","Ombre"].map(k => `<mask id="k${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="${N}" height="${N}"><rect width="${N}" height="${N}" fill="url(#m${k})"/></mask>`).join(""),
+  `<clipPath id="sForme">\n${clip}\n</clipPath>`].join("\n");
+  const plein = `x="0" y="0" width="${N}" height="${N}"`;
+  const leger = recursion() + (defs.match(/<filter[\s\S]*?<\/filter>|<linearGradient id="nNuit"[\s\S]*?<\/linearGradient>/g) || []).join("");
+  const figureDe = (fansS, contS, bordS) => `<g mask="url(#kRonge)"><g filter="url(#sBord)"><g clip-path="url(#sForme)">
+<rect ${plein} fill="${C.image}"/>
+<rect ${plein} fill="url(#gFin)" opacity="0.5"/>
+<rect ${plein} fill="url(#gMoyen)" mask="url(#kMoyen)" opacity="0.8"/>
+<rect ${plein} fill="url(#gGros)" mask="url(#kNoir)" opacity="${P.grain.toFixed(2)}"/>
+<rect ${plein} fill="url(#gMoyen)" mask="url(#kOmbre)" opacity="0.6"/>
+<rect ${plein} fill="url(#gClair)" mask="url(#kJour)" opacity="0.85"/>
+<g stroke="${C.encre}" stroke-linecap="round" filter="url(#sMain)">
+${fansS}
+</g>
+</g></g></g>
+<g mask="url(#kRonge)"><g fill="none" stroke="${C.craie}" stroke-linejoin="round" filter="url(#sMain)" opacity="0.8">
+${contS}
+</g></g>
+<g mask="url(#kRonge)"><g fill="none" stroke="${C.bord}" stroke-linecap="round" filter="url(#sMain)" opacity="0.5">
+<path d="${bordS}" stroke-width="2.6" stroke-dasharray="150 46 60 120 22 70 90 160"/>
+</g></g>`;
+  const parts = {
+    nuit: `<rect ${plein} fill="url(#nNuit)"/>`,
+    brume: `<g filter="url(#bTorsion)">\n${fond.join("\n")}\n</g>`,
+    figure: figureDe(fans.join("\n"), contours, bord),
+    flammes: `<g fill="none" stroke="${C.flamme}" stroke-linecap="round" filter="url(#sBave)">
+${traines.join("\n")}
+</g>`,
+    devant: `<g filter="url(#bTorsion)">\n${devant.join("\n")}\n</g>`,
+  };
+  const large = k => k === "brume" || k === "devant";
+  const etendue = {x: -E.ox - N/8, y: -E.oy - N/8, w: E.SW + N/4, h: E.SH + N/4};
+  const defsBase = defs.replace(/<clipPath id="sForme">[\s\S]*<\/clipPath>/, "");
+  const morceauxRendus = morceaux.filter(m => m.clip.length || m.bord.length).map(m => {
+    const x0 = m.box[0] - 48, y0 = m.box[1] - 48, w = m.box[2] - m.box[0] + 96, h = m.box[3] - m.box[1] + 96;
+    const piv = m.n ? [m.piv[0]/m.n, m.piv[1]/m.n] : [x0 + w/2, y0 + h/2];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(x0)} ${f1(y0)} ${f1(w)} ${f1(h)}"><defs>${defsBase}<clipPath id="sForme">${m.clip.join("")}</clipPath></defs>${figureDe(m.fans.join("\n"), contoursDe(m.cont[0].join(" "), m.cont[1].join(" ")), m.bord.join(" "))}</svg>`;
+    return {c: m.c, svg, box: [x0, y0, w, h], piv};
+  });
+  const couche = k => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${large(k) ? `${f1(etendue.x)} ${f1(etendue.y)} ${f1(etendue.w)} ${f1(etendue.h)}` : `0 0 ${N} ${N}`}"><defs>${k === "figure" ? defs : leger}</defs>${parts[k]}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="0 0 ${N} ${N}" role="img" aria-label="Courbe de Peano selon le procédé simplexe, nuit : ${nomNuit}, tordue par le vent solaire">
+<desc>${P.desc}</desc>
+<defs>
+${defs}
+</defs>
+${parts.nuit}
+<rect ${plein} fill="url(#nLune)"/>
+<g opacity="${P.brume.toFixed(2)}">${parts.brume}</g>
+<g transform="rotate(${P.rotation.toFixed(1)} ${f1(cx)} ${f1(cy)})">
+${parts.figure}
+<g opacity="${P.flammes.toFixed(2)}">${parts.flammes}<g filter="url(#nFlamme)">${flam.join("\n")}</g></g>
+</g>
+<g opacity="${P.brume.toFixed(2)}" pointer-events="none">${parts.devant}</g>
+</svg>`;
+  return {svg, couche, morceaux: morceauxRendus, braises, etendue, nomNuit, fond: C.fond, flamme: C.flamme, C, D, cx, cy};
+}
+
+// =================================================================== le soleil vu de Nohant
+function soleil(date, lat, lon){
+  const rad = Math.PI/180, d = date.getTime()/86400000 - 10957.5;
+  const g = (357.529 + 0.98560028*d) * rad, q = 280.459 + 0.98564736*d;
+  const L = (q + 1.915*Math.sin(g) + 0.020*Math.sin(2*g)) * rad, e = (23.439 - 0.00000036*d) * rad;
+  const ra = Math.atan2(Math.cos(e)*Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e)*Math.sin(L));
+  const gmst = ((18.697374558 + 24.06570982441908*d) % 24) * 15;
+  const h = (gmst + lon) * rad - ra, la = lat*rad;
+  const elev = Math.asin(Math.sin(la)*Math.sin(dec) + Math.cos(la)*Math.cos(dec)*Math.cos(h)) / rad;
+  const az = (Math.atan2(-Math.sin(h)*Math.cos(dec), Math.sin(dec)*Math.cos(la) - Math.cos(dec)*Math.sin(la)*Math.cos(h)) / rad + 360) % 360;
+  return {elev, az};
+}
+
+// =================================================================== les données : le ciel et l'encyclopédie d'avant-hier
+// Depuis la version 1.7.0, la page ne se connecte à rien hors de son dépôt. Chaque heure, GitHub Actions dépose dans
+// donnees/ un fichier par heure UTC (outils/collecter.py) : le vent mesuré en L1, daté de son arrivée sur Terre, le Kp
+// minute par minute, les modifications d'articles de fr.wikipedia et l'article le plus modifié. La page les joue avec
+// RETARD de décalage : à 14 h 07, le vent et l'encyclopédie de 14 h 07 avant-hier. Tous les instants des fichiers sont
+// avancés de RETARD à la lecture : le reste de la page (dérive, mémoire, musique) ne voit que l'heure présente.
+// Si l'heure voulue manque (collecte en panne), la page prend la même heure du jour le plus récent présent dans
+// l'index : tous les visiteurs, qui lisent le même index, font le même choix. Le soleil, lui, est celui d'aujourd'hui.
+const RETARD = 48 * 3600000;
+const HEURE_MS = 3600000;
+const nombre = x => (typeof x === "number" && Number.isFinite(x)) ? x : null;
+const DONNEES = {index: null, heures: new Map()};
+const cleUTC = ms => new Date(ms).toISOString().slice(0, 13);              // « 2026-12-03T14 »
+// [AUDIT:ENTREE] Index des heures présentes : liste de clés de forme fixe, bornée.
+async function lireIndex(){
+  try {
+    const r = await fetch("donnees/index.json", {cache: "no-cache"}); if (!r.ok) return;
+    const j = await r.json();
+    if (j && Array.isArray(j.heures)) DONNEES.index = new Set(j.heures.filter(h => typeof h === "string" && /^\d{4}-\d\d-\d\dT\d\d$/.test(h)).slice(-2000));
+  } catch (e) {}
+}
+// l'heure de fichier qui tient lieu de l'heure rejouée Y (en ms) : elle-même, ou la même heure du jour le plus récent
+function heureJouee(Y){
+  const k = cleUTC(Y);
+  if (!DONNEES.index || DONNEES.index.has(k)) return {cle: k, decalage: RETARD};
+  const hh = k.slice(11), parJour = [...DONNEES.index].filter(h => h.slice(11) === hh).sort();
+  if (!parJour.length) return null;
+  const c = parJour[parJour.length - 1], ecart = Y - Date.parse(c + ":00:00Z");
+  return {cle: c, decalage: RETARD + ecart};
+}
+// [AUDIT:ENTREE] Fichier d'une heure : chaque champ est vérifié et borné ; les titres sont du texte non fiable,
+// tronqués, jamais injectés dans du HTML.
+async function lireHeure(cle){
+  if (DONNEES.heures.has(cle)) return DONNEES.heures.get(cle);
+  const promesse = (async () => {
+    try {
+      const r = await fetch(`donnees/${cle.slice(0, 10)}/${cle.slice(11)}.json`); if (!r.ok) return null;
+      const j = await r.json(); if (!j || j.v !== 1) return null;
+      const t0 = Date.parse(cle + ":00:00Z"), dans = x => nombre(x) !== null && x >= 0 && x < 3600;
+      const titres = Array.isArray(j.titres) ? j.titres.slice(0, 60000).map(x => String(x).slice(0, 300)) : [];
+      return {
+        vent: (Array.isArray(j.vent) ? j.vent : []).filter(x => Array.isArray(x) && dans(x[0]) && nombre(x[1]) >= 100 && nombre(x[1]) <= 3000)
+          .map(x => ({t: t0 + x[0]*1000, v: x[1], n: nombre(x[2]) ?? CALME_VENT.n, T: nombre(x[3]) ?? CALME_VENT.T, bt: nombre(x[4]), by: nombre(x[5]), bz: nombre(x[6])})),
+        kp: (Array.isArray(j.kp) ? j.kp : []).filter(x => Array.isArray(x) && dans(x[0]) && nombre(x[1]) !== null && x[1] >= 0 && x[1] <= 9).map(x => ({t: t0 + x[0]*1000, v: x[1]})),
+        modifs: (Array.isArray(j.modifs) ? j.modifs : []).slice(0, 60000).filter(x => Array.isArray(x) && dans(x[0]) && Number.isInteger(x[1]) && Number.isInteger(x[2]) && x[2] >= 0 && x[2] < titres.length)
+          .map(x => ({rcid: x[1], t: t0 + Math.round(x[0]*1000), titre: titres[x[2]], delta: Number.isInteger(x[3]) ? x[3] : 0, bot: (x[4] & 1) === 1, neuf: (x[4] & 2) === 2})),
+        chef: Array.isArray(j.chef) && typeof j.chef[0] === "string" ? {titre: j.chef[0].slice(0, 300), n: Number.isInteger(j.chef[1]) ? j.chef[1] : 0} : {titre: "", n: 0},
+      };
+    } catch (e) { return null; }
+  })();
+  DONNEES.heures.set(cle, promesse);
+  const v = await promesse;
+  if (v === null) setTimeout(() => { if (DONNEES.heures.get(cle) === promesse) DONNEES.heures.delete(cle); }, 5 * 60000);   // réessayer plus tard
+  return v;
+}
+// les heures autour de l'instant : deux heures avant (lissage, souffle, foyer), l'heure en cours, l'heure suivante
+async function chargerDonnees(){
+  const maint = Date.now(), Y = Math.floor((maint - RETARD) / HEURE_MS) * HEURE_MS;
+  const vent = [], kp = [], modifs = [];
+  for (let k = -2; k <= 1; k++) {
+    const h = heureJouee(Y + k*HEURE_MS); if (!h) continue;
+    const d = await lireHeure(h.cle); if (!d) continue;
+    for (const x of d.vent) vent.push({...x, t: x.t + h.decalage});
+    for (const x of d.kp) kp.push({t: x.t + h.decalage, v: x.v});
+    for (const x of d.modifs) modifs.push({...x, t: x.t + h.decalage});
+  }
+  serie = vent.sort((a, b) => a.t - b.t);
+  serieKp = kp.sort((a, b) => a.t - b.t);
+  hist.items = modifs.sort((a, b) => a.t - b.t || a.rcid - b.rcid);
+  foyers.clear(); memoReglages.t = null;
+  for (const k of [...DONNEES.heures.keys()]) if (Date.parse(k + ":00:00Z") < Y - 30*HEURE_MS) DONNEES.heures.delete(k);   // les fichiers de remplacement peuvent être anciens
+}
+
+// =================================================================== du vent aux réglages
+const borne = (x, a, b) => Math.max(a, Math.min(b, x));
+const CALME_VENT = {v: 400, n: 5, T: 1e5, bt: 5, by: 0, bz: 0, kp: 2};
+function reglerVent(w, kp, maintenant){
+  const s = {...CALME_VENT, ...Object.fromEntries(Object.entries(w || {}).filter(([, x]) => x !== null && x !== undefined))};
+  if (kp !== null && kp !== undefined) s.kp = kp;
+  const sol = soleil(maintenant, BERRY.lat, BERRY.lon);
+  const lueur = sol.elev < 0 ? {x: .19, y: .17, force: .75}
+    : {x: borne(.08 + (sol.az - 90)/180*.84, .06, .94), y: borne(.42 - sol.elev/30*.3, .06, .42), force: .75 + sol.elev/60*.6};
+  const P = {
+    torsion: borne(40 + (s.v - 250)/550*130, 30, 190),
+    derive: borne(9000/s.v, 6, 40),
+    brume: borne(.3 + .25*Math.log(1 + s.n), .3, 1),
+    voile: borne(-1.15 - (Math.log10(s.T) - 5)*.25, -1.5, -.85),
+    dislocation: s.bz < 0 ? 1 + Math.min(-s.bz, 20)/8 : 1 - Math.min(s.bz, 20)/40,
+    rotation: -20 + borne(s.by, -15, 15)*1.2,
+    grain: borne(.6 + s.bt/20*.4, .6, 1),
+    craie: borne(.6 + s.bt/20*.5, .6, 1.1),
+    flammes: borne(.55 + s.kp/9*.45, .55, 1),
+    lueur, s, sol,
+  };
+  P.desc = `Marcel Simplexe, ${NOM_APP} ${VERSION_APP}, procédé simplexe, courbe de Peano. Vent à ${BERRY.nom} : v=${s.v.toFixed(0)} km/s, n=${s.n.toFixed(2)} p/cm3, T=${s.T.toFixed(0)} K, Bt=${s.bt.toFixed(1)} nT, By=${s.by.toFixed(1)} nT, Bz=${s.bz.toFixed(1)} nT, Kp=${s.kp.toFixed(2)}, soleil ${sol.elev.toFixed(1)} deg.`;
+  return P;
+}
+
+
+// =================================================================== l'écran : le carré de la figure, et la brume qui s'étend jusqu'aux bords
+const monde = document.getElementById("monde"), carre = document.getElementById("carre"), evG = document.getElementById("evRot");
+// =================================================================== le terminal : l'objet n'a pas de sens
+// L'image n'a ni haut ni bas. Sur un téléphone ou une tablette, elle reste tournée vers le monde quand on tourne
+// l'appareil : à chaque changement d'orientation de l'écran, le carré tourne d'autant en sens contraire, en 1,8 s,
+// si bien que la figure ne se renverse jamais et que l'écran, lui, tourne autour d'elle ; en paysage comme en portrait,
+// la brume s'étend à tout l'écran. L'inclinaison de l'appareil (gyroscope) fait glisser les brumes en sens contraire
+// l'une de l'autre, comme une profondeur ; la posture de repos se recale en quelques secondes. Ce qui dépend du terminal
+// reste propre à ce terminal : la dérive, elle, est la même pour tous.
+const SENSIBLE = true;
+let angleEcran = 0, angleCumule = 0;
+function angleOrientation(){
+  const a = screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : typeof window.orientation === "number" ? window.orientation : 0;
+  return ((a % 360) + 360) % 360;
+}
+function orienter(){
+  const a = SENSIBLE ? angleOrientation() : 0, d = ((a - angleEcran + 540) % 360) - 180;     // par le plus court chemin
+  angleEcran = a; angleCumule += d;
+  carre.style.transform = `translate(-50%,-50%) rotate(${-angleCumule}deg)`;
+  if (teinteFond) monde.style.background = fond(teinteFond);
+}
+const fond = c => `linear-gradient(${180 - angleEcran}deg, ${c[0]}, ${c[1]} 55%, ${c[2]})`;
+let teinteFond = null;
+const incl = {x: 0, y: 0, rx: null, ry: null, sx: 0, sy: 0, t: 0};
+function surInclinaison(e){
+  if (!SENSIBLE || typeof e.beta !== "number" || typeof e.gamma !== "number") return;
+  const now = performance.now(), dt = incl.t ? Math.min(1, (now - incl.t) / 1000) : 0; incl.t = now;
+  if (incl.rx === null) { incl.rx = e.gamma; incl.ry = e.beta; }
+  incl.rx += (e.gamma - incl.rx) * dt / 5; incl.ry += (e.beta - incl.ry) * dt / 5;
+  incl.x = borne(e.gamma - incl.rx, -25, 25); incl.y = borne(e.beta - incl.ry, -25, 25);
+}
+addEventListener("deviceorientation", surInclinaison);
+function demanderInclinaison(){     // iOS ne livre l'inclinaison qu'après un geste et une permission
+  try { if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
+}
+function etendueEcran(){
+  const tourne = angleEcran % 180 === 90, w = tourne ? innerHeight : innerWidth, h = tourne ? innerWidth : innerHeight;   // le carré tourné voit l'écran de travers
+  const ar = w / h, SW = N*Math.max(ar, 1), SH = N*Math.max(1/ar, 1);
+  return {ox: (SW - N)/2, oy: (SH - N)/2, SW, SH, ar};
+}
+let E = etendueEcran();
+
+// =================================================================== les couches, rendues une fois en image puis seulement déplacées
+const pc = v => (v/N*100).toFixed(3) + "%";
+const deuxImages = f => requestAnimationFrame(() => requestAnimationFrame(f));
+const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${a})`;
+const urlSVG = svg => URL.createObjectURL(new Blob([svg], {type: "image/svg+xml"}));
+// les positions calculées passent par le CSSOM (im.style), permis par la CSP ; jamais par un attribut style= (SEC-02)
+function image(url, cls, css = ""){ const im = new Image(); im.alt = ""; im.decoding = "async"; im.className = cls; im.src = url; im.style.cssText = css; return im; }
+const immobile = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// une figure de Sierpiński de côté 64, centrée sur son centre de gravité, avec la marge de son halo ou de son tremblé
+const SPRITES = new Map();
+function sprite({niv, couleur, trait = false, halo = 0, tremble = false}){
+  const cle = [niv, couleur, trait, halo, tremble].join("|");
+  if (SPRITES.has(cle)) return SPRITES.get(cle);
+  const S = 64, gy = S*.5774, M = halo ? halo*3.2 + 40 : tremble ? 26 : 6;
+  const R = recursion().replace(/id="f/g, 'id="s').replace(/href="#f/g, 'href="#s');
+  const filtre = halo ? `<filter id="h" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur in="SourceGraphic" stdDeviation="${halo}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`
+    : tremble ? `<filter id="h" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.023" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="15" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1"/></filter>` : "";
+  const st = trait ? `fill="none" stroke="${couleur}" stroke-width="1.8"` : `fill="${couleur}"`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(S/2 - M)} ${f1(gy - M)} ${f1(2*M)} ${f1(2*M)}"><defs>${R}${filtre}</defs><g${filtre ? ' filter="url(#h)"' : ""}><use href="#s${niv}" transform="scale(${S})" ${st}/></g></svg>`;
+  const sp = {url: urlSVG(svg), cote: 2*M/S};
+  SPRITES.set(cle, sp);
+  return sp;
+}
+function viderSprites(){ const v = [...SPRITES.values()]; SPRITES.clear(); setTimeout(() => v.forEach(sp => URL.revokeObjectURL(sp.url)), 8000); }
+
+// ---------------------------------------------------------------- rastériser hors des moments de fondu
+// Une couche rendue en SVG filtré coûte cher à peindre (turbulences, déplacements), et le navigateur la peint d'un bloc,
+// sur le fil principal, au moment où elle entre dans la page : c'était la source des à-coups, à chaque renouvellement.
+// Chaque pièce est désormais peinte une fois dans une toile, une à la fois, espacées d'un quart de seconde, et bien avant
+// le moment où elle doit paraître (la géométrie suivante est préparée une minute à l'avance) ; les brumes, floues par
+// nature, à 55 % de la définition de l'écran. Le fondu n'a plus qu'à composer des images déjà faites.
+// une pièce à la fois, dans un moment où le navigateur n'a rien d'autre à faire (entre deux images)
+const pause = ms => new Promise(r => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => r(), {timeout: 2000}) : r()), ms));
+async function rasteriser(svg, largeurN, hauteurN, echelle){
+  const url = urlSVG(svg), im = new Image(); im.decoding = "async"; im.src = url;
+  try { await im.decode(); } catch (e) {}
+  const px = carre.clientWidth / N * Math.min(2, devicePixelRatio || 1) * echelle;
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(largeurN * px)); c.height = Math.max(1, Math.round(hauteurN * px));
+  try { c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); } catch (e) {}
+  URL.revokeObjectURL(url);
+  return c;
+}
+async function preparerCouches(r, couches){
+  const out = {};
+  for (const k of couches) {
+    if (k === "figure") {
+      out.figure = [];
+      for (const m of r.morceaux) {
+        const [x0, y0, w, h] = m.box, c = await rasteriser(m.svg, w, h, 1);
+        c.className = "couche-img morceau"; c.dataset.c = m.c;
+        c.style.cssText = `position:absolute;left:${pc(x0)};top:${pc(y0)};width:${pc(w)};height:${pc(h)};transform-origin:${((m.piv[0]-x0)/w*100).toFixed(2)}% ${((m.piv[1]-y0)/h*100).toFixed(2)}%;will-change:transform`;
+        out.figure.push(c); await pause(250);
+      }
+    } else {
+      const e = r.etendue, large = k === "brume" || k === "devant";
+      const c = await rasteriser(r.couche(k), large ? e.w : N, large ? e.h : N, large ? .55 : .8);
+      c.className = "couche-img " + (large ? "large" : "plein");
+      if (large) c.style.cssText = `left:${pc(e.x)};top:${pc(e.y)};width:${pc(e.w)};height:${pc(e.h)}`;
+      out[k] = [c, ...(k === "flammes" ? braisesNoeuds(r) : [])];
+      await pause(250);
+    }
+  }
+  return out;
+}
+function poserCouche(L, noeuds, fondu){
+  const d = document.createElement("div"); d.className = "pli"; d.style.transitionDuration = fondu + "s";
+  d.append(...noeuds);
+  const anciens = [...L.children];
+  L.appendChild(d);
+  return Promise.all([...d.querySelectorAll("img")].map(i => i.decode().catch(() => {}))).then(() => {
+    deuxImages(() => d.classList.add("vue"));
+    setTimeout(() => anciens.forEach(x => { x.querySelectorAll("img.couche-img").forEach(i => URL.revokeObjectURL(i.src)); x.querySelectorAll("canvas.couche-img").forEach(c => { c.width = c.height = 0; }); x.remove(); }), fondu * 1000 + 600);
+  });
+}
+// les flambettes : de petites images de Sierpiński, dont la dérive est calée sur l'horloge
+function braisesNoeuds(r){
+  const n = [];
+  for (const b of r.braises) {
+    const sp = sprite({niv: b.niv, couleur: r.C.flamme, halo: +(5*64/(b.niv === 3 ? 10 : 25)).toFixed(1)});
+    const w = sp.cote * b.t;
+    const im = image(sp.url, "fl", `left:${pc(b.x - w/2)};top:${pc(b.y - w/2)};width:${pc(w)};height:${pc(w)};opacity:${b.o.toFixed(2)};transform:rotate(${b.R}deg)`);
+    if (!b.fixe && !immobile) {
+      const an = im.animate([{transform: `rotate(${b.R}deg)`}, {transform: `translate(${(b.dx/w*100).toFixed(1)}%,${(b.dy/w*100).toFixed(1)}%) rotate(${b.R}deg)`}],
+        {duration: b.duree * 1000, direction: "alternate", iterations: Infinity, easing: "ease-in-out"});
+      an.currentTime = Date.now() % (2 * b.duree * 1000);      // ancrée sur l'horloge : même position pour tous
+    }
+    n.push(im);
+  }
+  return n;
+}
+
+const COUCHES = ["lueur", "foyer", "brume", "epreuve", "figure", "memoire", "flammes", "devant"];
+// =================================================================== la carte : chaque article a sa place sur la courbe
+const CHEMIN = (() => {
+  let s = "X"; const R = {X: "XFYFX+F+YFXFY-F-XFYFX", Y: "YFXFY-F-XFYFX+F+YFXFY"};
+  for (let i = 0; i < 2; i++) s = [...s].map(c => R[c] ?? c).join("");
+  let x = 0, y = 0, dx = 0, dy = 1; const ch = [[0, 0]];
+  for (const c of s) { if (c === "F") { x += dx; y += dy; ch.push([x, y]); } else if (c === "+") [dx, dy] = [-dy, dx]; else if (c === "-") [dx, dy] = [dy, -dx]; }
+  const mx = Math.min(...ch.map(p => p[0])), my = Math.min(...ch.map(p => p[1])), pas = N*.62/8, o = (N - pas*8)/2;
+  return ch.map(([a, b]) => [o + (a - mx)*pas, o + (b - my)*pas]);
+})();
+function h32(s, sel = 0){ let h = 2166136261 ^ sel; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; }
+function place(titre){
+  const t = h32(titre) / 4294967296 * (CHEMIN.length - 1), i = Math.floor(t), f = t - i;
+  const p = CHEMIN[i], q = CHEMIN[Math.min(i + 1, CHEMIN.length - 1)];
+  const a = h32(titre, 7) / 4294967296 * 2*Math.PI, r = h32(titre, 11) / 4294967296 * 24;
+  return [p[0] + (q[0]-p[0])*f + r*Math.cos(a), p[1] + (q[1]-p[1])*f + r*Math.sin(a)];
+}
+
+
+const EPREUVES = [["ER","{12/5}",1859],["T","quelconque",1860],["EI","16 branches",1861],["X","dimension 7",1862],["PI","9 côtés",1863],["T","quelconque",1864],["S","cube",1865],["X","dimension 5",1866],["PI","6 côtés",1867],["ER","{13/2}",1868],["PI","6 côtés",1869],["PI","10 côtés",1870],["K","Koch sortant, niveau 1",1871],["C","goutte",1872],["EI","13 branches",1873],["PR","12 côtés",1874],["T","quelconque",1875],["PR","19 côtés",1876],["X","dimension 3",1877],["T","quelconque",1878],["T","quelconque",1879],["T","quelconque",1880],["C","ellipse",1881],["S","octaèdre",1882],["EI","21 branches",1883],["C","rosace",1884],["ER","{13/3}",1885],["PR","9 côtés",1886],["PI","13 côtés",1887],["T","quelconque",1888],["T","quelconque",1889],["T","quelconque",1890],["T","quelconque",1891],["T","quelconque",1892],["PI","7 côtés",1893],["C","goutte",1894],["EI","11 branches",1895],["C","rosace",1896],["S","icosaèdre",1897],["T","quelconque",1898],["ER","{27/2}",1899],["PR","4 côtés",1900],["S","dodécaèdre",1901],["EI","21 branches",1902],["T","quelconque",1903],["ER","{26/9}",1904],["S","octaèdre",1905],["PR","3 côtés",1906],["ER","{25/11}",1907],["T","quelconque",1908],["PI","5 côtés",1909],["PI","6 côtés",1910],["T","quelconque",1911],["C","goutte",1912],["PI","7 côtés",1913],["S","icosaèdre",1914],["PR","16 côtés",1915],["T","quelconque",1916],["EI","11 branches",1917],["EI","13 branches",1918],["EI","22 branches",1919],["EI","9 branches",1920],["ER","{26/3}",1921],["S","octaèdre",1922],["ER","{27/4}",1923],["T","quelconque",1924],["X","dimension 8",1925],["T","quelconque",1926],["T","quelconque",1927],["X","dimension 4",1928],["T","quelconque",1929],["S","octaèdre",1930],["EI","25 branches",1931],["EI","5 branches",1932],["C","ellipse",1933],["EI","26 branches",1934],["ER","{23/10}",1935],["T","quelconque",1936],["S","octaèdre",1937],["X","dimension 6",1938],["T","quelconque",1939],["ER","{29/10}",1940],["EI","24 branches",1941],["PI","10 côtés",1942],["X","dimension 3",1943],["T","quelconque",1944],["C","cercle",1945],["PI","5 côtés",1946],["K","Koch sortant, niveau 2",1947],["C","limaçon",1948],["C","superellipse",1949],["T","quelconque",1950],["T","quelconque",1951],["PI","8 côtés",1952],["T","quelconque",1953],["C","ellipse",1954],["T","quelconque",1955],["S","octaèdre",1956],["ER","{25/7}",1957],["C","ellipse",1958],["PR","6 côtés",1959],["X","dimension 8",1960],["T","quelconque",1961],["T","quelconque",1962],["C","ellipse",1963],["PR","10 côtés",1964],["C","rosace",1965],["PI","10 côtés",1966],["T","quelconque",1967],["C","superellipse",1968],["T","quelconque",1969],["C","ellipse",1970],["C","rosace",1971],["C","limaçon",1972],["X","dimension 3",1973],["PI","6 côtés",1974],["X","dimension 3",1975],["ER","{7/3}",1976],["EI","18 branches",1977],["T","quelconque",1978],["C","ellipse",1979],["ER","{13/4}",1980],["PR","8 côtés",1981],["K","Koch rentrant, niveau 1",1982],["EI","6 branches",1983],["PI","9 côtés",1984],["EI","29 branches",1985],["T","quelconque",1986],["C","goutte",1987],["T","quelconque",1988],["T","quelconque",1989],["X","dimension 8",1990],["ER","{17/8}",1991],["X","dimension 6",1992],["T","quelconque",1993],["EI","14 branches",1994],["EI","28 branches",1995],["X","dimension 8",1996],["X","dimension 5",1997],["S","tétraèdre",1998],["C","ellipse",1999],["EI","27 branches",2000],["T","quelconque",2001],["T","quelconque",2002],["PI","9 côtés",2003],["T","quelconque",2004],["S","dodécaèdre",2005],["X","dimension 8",2006],["PI","7 côtés",2007],["ER","{25/4}",2008],["T","quelconque",2009],["EI","17 branches",2010],["PI","10 côtés",2011],["EI","22 branches",2012],["X","dimension 4",2013],["T","quelconque",2014],["S","icosaèdre",2015],["ER","{29/5}",2016],["PI","9 côtés",2017],["T","quelconque",2018],["ER","{30/11}",2019],["C","cercle",2020],["S","octaèdre",2021],["C","limaçon",2022],["X","dimension 3",2023],["T","quelconque",2024],["ER","{16/7}",2025],["S","tétraèdre",2026],["X","dimension 4",2027],["ER","{27/5}",2028],["X","dimension 9",2029],["PI","5 côtés",2030],["S","tétraèdre",2031],["ER","{23/2}",2032],["EI","9 branches",2033],["PI","6 côtés",2034],["T","équilatéral",2035],["K","Koch sortant, niveau 1",2036],["X","dimension 3",2037],["PI","6 côtés",2038],["S","dodécaèdre",2039],["EI","30 branches",2040],["S","tétraèdre",2041],["ER","{8/3}",2042],["ER","{17/3}",2043],["T","quelconque",2044],["EI","28 branches",2045],["ER","{28/11}",2046],["PI","5 côtés",2047],["PI","4 côtés",2048],["PI","6 côtés",2049],["PI","7 côtés",2050],["S","cube",2051],["EI","15 branches",2052],["T","quelconque",2053],["ER","{13/5}",2054],["ER","{25/9}",2055],["T","quelconque",2056],["X","dimension 5",2057],["S","icosaèdre",2058],["C","limaçon",2059],["C","limaçon",2060],["PI","4 côtés",2061],["PI","7 côtés",2062],["T","quelconque",2063],["C","limaçon",2064],["S","tétraèdre",2065],["S","tétraèdre",2066],["K","Koch rentrant, niveau 1",2067],["C","limaçon",2068],["PI","9 côtés",2069],["X","dimension 7",2070],["X","dimension 3",2071],["EI","25 branches",2072],["EI","26 branches",2073],["X","dimension 5",2074],["T","quelconque",2075],["PI","8 côtés",2076],["PI","6 côtés",2077],["S","icosaèdre",2078],["X","dimension 9",2079],["T","quelconque",2080],["S","icosaèdre",2081],["C","goutte",2082],["T","quelconque",2083],["C","cercle",2084],["T","quelconque",2085],["PI","5 côtés",2086],["EI","16 branches",2087],["PI","4 côtés",2088],["EI","17 branches",2089],["S","dodécaèdre",2090],["X","dimension 6",2091],["EI","25 branches",2092],["EI","11 branches",2093],["K","Koch sortant, niveau 2",2094],["T","quelconque",2095],["S","icosaèdre",2096],["ER","{22/9}",2097],["PI","8 côtés",2098],["EI","25 branches",2099],["PI","7 côtés",2100],["X","dimension 8",2101],["C","rosace",2102],["EI","13 branches",2103],["S","cube",2104],["T","quelconque",2105],["S","dodécaèdre",2106],["T","isocèle aigu",2107],["S","dodécaèdre",2108],["S","octaèdre",2109],["ER","{27/7}",2110],["PI","9 côtés",2111],["T","quelconque",2112],["PI","8 côtés",2113],["K","Koch sortant, niveau 2",2114],["T","quelconque",2115],["EI","22 branches",2116],["K","Koch sortant, niveau 2",2117],["ER","{25/6}",2118],["ER","{11/5}",2119],["PI","8 côtés",2120],["C","cercle",2121],["T","quelconque",2122],["EI","8 branches",2123],["PI","6 côtés",2124],["PI","9 côtés",2125],["T","quelconque",2126],["ER","{30/13}",2127],["C","goutte",2128],["T","quelconque",2129],["EI","23 branches",2130],["C","limaçon",2131],["C","cercle",2132],["PI","9 côtés",2133],["X","dimension 9",2134],["EI","13 branches",2135],["ER","{30/7}",2136],["T","quelconque",2137],["S","cube",2138],["T","quelconque",2139],["ER","{23/5}",2140],["T","quelconque",2141],["PI","6 côtés",2142],["ER","{19/2}",2143],["X","dimension 9",2144],["T","quelconque",2145],["EI","16 branches",2146],["EI","12 branches",2147],["T","quelconque",2148],["EI","14 branches",2149],["C","ellipse",2150],["K","Koch sortant, niveau 1",2151],["EI","23 branches",2152],["X","dimension 4",2153],["T","quelconque",2154],["PI","7 côtés",2155],["C","ellipse",2156],["X","dimension 5",2157],["ER","{27/10}",2158],["K","Koch rentrant, niveau 2",2159],["S","tétraèdre",2160],["S","cube",2161],["S","octaèdre",2162],["T","quelconque",2163],["ER","{17/5}",2164],["X","dimension 8",2165],["PI","7 côtés",2166],["C","goutte",2167],["ER","{17/2}",2168],["X","dimension 8",2169],["C","superellipse",2170],["S","cube",2171],["T","quelconque",2172],["T","quelconque",2173],["T","quelconque",2174],["EI","13 branches",2175],["T","quelconque",2176],["C","limaçon",2177],["K","Koch sortant, niveau 1",2178],["C","limaçon",2179],["PI","5 côtés",2180],["K","Koch sortant, niveau 2",2181],["EI","20 branches",2182],["K","Koch sortant, niveau 2",2183],["T","quelconque",2184],["PI","5 côtés",2185],["ER","{20/3}",2186],["S","cube",2187],["S","dodécaèdre",2188],["C","rosace",2189],["ER","{17/6}",2190],["EI","9 branches",2191],["EI","22 branches",2192],["ER","{23/3}",2193],["T","quelconque",2194],["ER","{25/3}",2195],["PR","13 côtés",2196],["ER","{19/4}",2197],["X","dimension 9",2198],["T","quelconque",2199],["ER","{5/2}",2200],["X","dimension 4",2201],["PI","7 côtés",2202],["PI","6 côtés",2203],["ER","{21/8}",2204],["PI","4 côtés",2205],["T","quelconque",2206],["C","limaçon",2207],["EI","22 branches",2208],["PI","6 côtés",2209],["C","cercle",2210],["PI","7 côtés",2211],["T","quelconque",2212],["PI","4 côtés",2213],["X","dimension 9",2214],["PI","7 côtés",2215],["T","quelconque",2216],["C","superellipse",2217],["T","quelconque",2218],["T","quelconque",2219],["S","tétraèdre",2220],["ER","{19/6}",2221],["ER","{29/13}",2222],["PI","10 côtés",2223],["PI","9 côtés",2224],["T","quelconque",2225],["X","dimension 6",2226],["ER","{27/8}",2227],["T","quelconque",2228],["C","rosace",2229],["ER","{11/3}",2230],["EI","21 branches",2231],["EI","5 branches",2232],["S","octaèdre",2233],["T","quelconque",2234],["X","dimension 9",2235],["S","icosaèdre",2236],["C","cercle",2237],["C","superellipse",2238],["PI","11 côtés",2239],["C","ellipse",2240],["PI","8 côtés",2241],["ER","{26/7}",2242],["PI","4 côtés",2243],["ER","{19/5}",2244],["T","quelconque",2245],["EI","25 branches",2246],["S","icosaèdre",2247],["ER","{21/10}",2248],["T","quelconque",2249],["EI","7 branches",2250],["ER","{29/11}",2251],["PI","7 côtés",2252],["PI","6 côtés",2253],["T","quelconque",2254],["T","quelconque",2255],["PR","24 côtés",2256],["ER","{28/9}",2257],["ER","{21/5}",2258],["EI","22 branches",2259],["C","cercle",2260],["PI","6 côtés",2261],["T","quelconque",2262],["PI","6 côtés",2263],["C","limaçon",2264],["C","superellipse",2265],["S","dodécaèdre",2266],["PI","8 côtés",2267],["EI","20 branches",2268],["T","quelconque",2269],["T","quelconque",2270],["K","Koch sortant, niveau 2",2271],["C","ellipse",2272],["EI","20 branches",2273],["EI","7 branches",2274],["PR","14 côtés",2275],["T","quelconque",2276],["EI","6 branches",2277],["S","octaèdre",2278],["ER","{10/3}",2279],["EI","26 branches",2280],["EI","24 branches",2281],["C","ellipse",2282],["PI","9 côtés",2283],["T","quelconque",2284],["PI","8 côtés",2285],["X","dimension 7",2286],["T","quelconque",2287],["X","dimension 4",2288],["T","quelconque",2289],["T","quelconque",2290],["S","cube",2291],["EI","7 branches",2292],["C","goutte",2293],["PR","15 côtés",2294],["ER","{9/4}",2295],["PI","8 côtés",2296],["T","quelconque",2297],["PI","8 côtés",2298],["S","cube",2299],["EI","23 branches",2300],["C","superellipse",2301],["X","dimension 5",2302],["PI","8 côtés",2303],["ER","{21/4}",2304],["T","isocèle obtus",2305],["EI","26 branches",2306],["EI","17 branches",2307],["EI","29 branches",2308],["PI","9 côtés",2309],["T","quelconque",2310],["EI","25 branches",2311],["T","quelconque",2312],["PI","11 côtés",2313],["C","goutte",2314],["T","quelconque",2315],["PI","9 côtés",2316],["T","quelconque",2317],["PI","10 côtés",2318],["S","octaèdre",2319],["K","Koch sortant, niveau 2",2320],["PI","4 côtés",2321],["X","dimension 4",2322],["C","goutte",2323],["K","Koch sortant, niveau 2",2324],["ER","{18/7}",2325],["K","Koch sortant, niveau 2",2326],["K","Koch sortant, niveau 1",2327],["S","octaèdre",2328],["S","tétraèdre",2329],["PI","8 côtés",2330],["EI","5 branches",2331],["T","quelconque",2332],["EI","9 branches",2333],["C","goutte",2334],["PI","8 côtés",2335],["T","quelconque",2336],["PI","6 côtés",2337],["C","cercle",2338],["ER","{27/13}",2339],["PI","10 côtés",2340],["T","quelconque",2341],["T","quelconque",2342],["ER","{17/7}",2343],["S","dodécaèdre",2344],["EI","25 branches",2345],["S","dodécaèdre",2346],["T","quelconque",2347],["C","rosace",2348],["PI","6 côtés",2349],["ER","{16/5}",2350],["ER","{25/12}",2351],["T","quelconque",2352],["X","dimension 4",2353],["EI","29 branches",2354],["S","octaèdre",2355],["S","icosaèdre",2356],["EI","14 branches",2357],["T","quelconque",2358],["PI","6 côtés",2359],["S","tétraèdre",2360],["K","Koch sortant, niveau 2",2361],["X","dimension 4",2362],["T","quelconque",2363],["ER","{19/7}",2364],["PR","21 côtés",2365],["T","quelconque",2366],["PI","5 côtés",2367],["EI","12 branches",2368],["K","Koch rentrant, niveau 1",2369],["T","quelconque",2370],["S","tétraèdre",2371],["T","quelconque",2372],["EI","30 branches",2373],["X","dimension 7",2374],["EI","8 branches",2375],["T","quelconque",2376],["C","superellipse",2377],["T","quelconque",2378],["PI","9 côtés",2379],["C","rosace",2380],["PI","7 côtés",2381],["S","icosaèdre",2382],["PR","22 côtés",2383],["PI","4 côtés",2384],["X","dimension 3",2385],["PI","6 côtés",2386],["PI","10 côtés",2387],["T","quelconque",2388],["T","quelconque",2389],["C","limaçon",2390],["C","limaçon",2391],["C","limaçon",2392],["ER","{14/5}",2393],["C","goutte",2394],["T","quelconque",2395],["C","rosace",2396],["PI","7 côtés",2397],["EI","17 branches",2398],["T","quelconque",2399],["S","icosaèdre",2400],["EI","24 branches",2401],["ER","{24/5}",2402],["T","quelconque",2403],["EI","18 branches",2404],["EI","11 branches",2405],["PR","17 côtés",2406],["C","goutte",2407],["T","quelconque",2408],["T","quelconque",2409],["T","quelconque",2410],["X","dimension 7",2411],["T","quelconque",2412],["EI","5 branches",2413],["ER","{25/2}",2414],["C","cercle",2415],["C","superellipse",2416],["C","cercle",2417],["EI","29 branches",2418],["T","quelconque",2419],["T","quelconque",2420],["X","dimension 5",2421],["K","Koch sortant, niveau 1",2422],["T","quelconque",2423],["T","demi-équilatéral",2424],["PI","5 côtés",2425],["C","limaçon",2426],["X","dimension 5",2427],["T","quelconque",2428],["T","quelconque",2429],["C","ellipse",2430],["S","dodécaèdre",2431],["T","quelconque",2432],["C","limaçon",2433],["X","dimension 9",2434],["C","cercle",2435],["S","tétraèdre",2436],["T","quelconque",2437],["ER","{11/2}",2438],["T","quelconque",2439],["EI","28 branches",2440],["C","cercle",2441],["C","cercle",2442],["T","quelconque",2443],["PR","20 côtés",2444],["T","quelconque",2445],["C","superellipse",2446],["PI","8 côtés",2447],["T","quelconque",2448],["T","quelconque",2449],["X","dimension 6",2450],["PI","6 côtés",2451],["PI","5 côtés",2452],["C","superellipse",2453],["K","Koch sortant, niveau 1",2454],["C","rosace",2455],["C","superellipse",2456],["ER","{24/11}",2457],["C","goutte",2458],["ER","{23/4}",2459],["EI","20 branches",2460],["S","octaèdre",2461],["EI","12 branches",2462],["X","dimension 9",2463],["X","dimension 7",2464],["ER","{19/9}",2465],["K","Koch sortant, niveau 2",2466],["ER","{11/4}",2467],["T","quelconque",2468],["T","quelconque",2469],["EI","8 branches",2470],["C","goutte",2471],["EI","9 branches",2472],["PI","7 côtés",2473],["ER","{17/4}",2474],["T","quelconque",2475],["T","quelconque",2476],["C","cercle",2477],["PI","10 côtés",2478],["EI","11 branches",2479],["ER","{14/3}",2480],["T","quelconque",2481],["T","quelconque",2482],["EI","23 branches",2483],["PI","7 côtés",2484],["PI","4 côtés",2485],["EI","7 branches",2486],["PI","7 côtés",2487],["EI","21 branches",2488],["T","rectangle isocèle",2489],["EI","17 branches",2490],["EI","17 branches",2491],["ER","{22/3}",2492],["T","quelconque",2493],["PI","7 côtés",2494],["X","dimension 9",2495],["S","dodécaèdre",2496],["EI","17 branches",2497],["T","quelconque",2498],["EI","19 branches",2499],["ER","{29/3}",2500],["T","quelconque",2501],["X","dimension 3",2502],["PI","4 côtés",2503],["T","quelconque",2504],["T","quelconque",2505],["T","quelconque",2506],["T","quelconque",2507],["ER","{22/7}",2508],["T","quelconque",2509],["C","rosace",2510],["T","quelconque",2511],["PI","6 côtés",2512],["PI","7 côtés",2513],["C","goutte",2514],["ER","{7/2}",2515],["T","quelconque",2516],["T","quelconque",2517],["X","dimension 3",2518],["T","quelconque",2519],["ER","{26/11}",2520],["T","quelconque",2521],["T","quelconque",2522],["T","quelconque",2523],["K","Koch sortant, niveau 2",2524],["T","quelconque",2525],["C","goutte",2526],["PI","8 côtés",2527],["C","rosace",2528],["T","quelconque",2529],["T","quelconque",2530],["X","dimension 7",2531],["T","quelconque",2532],["X","dimension 3",2533],["X","dimension 8",2534],["K","Koch sortant, niveau 2",2535],["PI","4 côtés",2536],["PI","8 côtés",2537],["X","dimension 4",2538],["X","dimension 7",2539],["EI","20 branches",2540],["T","quelconque",2541],["S","octaèdre",2542],["S","icosaèdre",2543],["T","quelconque",2544],["PI","7 côtés",2545],["T","quelconque",2546],["S","octaèdre",2547],["S","cube",2548],["T","quelconque",2549],["T","quelconque",2550],["T","quelconque",2551],["T","quelconque",2552],["EI","24 branches",2553],["EI","18 branches",2554],["PI","6 côtés",2555],["PI","6 côtés",2556],["S","cube",2557],["T","quelconque",2558],["ER","{13/6}",2559],["PI","5 côtés",2560],["EI","11 branches",2561],["T","quelconque",2562],["ER","{21/2}",2563],["ER","{29/9}",2564],["ER","{20/7}",2565],["PI","8 côtés",2566],["EI","27 branches",2567],["S","tétraèdre",2568],["ER","{19/3}",2569],["ER","{29/8}",2570],["ER","{20/9}",2571],["EI","8 branches",2572],["C","goutte",2573],["T","quelconque",2574],["C","rosace",2575],["S","cube",2576],["EI","5 branches",2577],["C","superellipse",2578],["PI","4 côtés",2579],["PI","8 côtés",2580],["ER","{15/7}",2581],["X","dimension 4",2582],["T","quelconque",2583],["ER","{23/7}",2584],["T","quelconque",2585],["S","octaèdre",2586],["EI","29 branches",2587],["T","quelconque",2588],["ER","{15/4}",2589],["EI","30 branches",2590],["EI","20 branches",2591],["EI","11 branches",2592],["T","quelconque",2593],["C","cercle",2594],["T","quelconque",2595],["C","superellipse",2596],["ER","{23/9}",2597],["EI","30 branches",2598],["T","quelconque",2599],["X","dimension 7",2600],["C","ellipse",2601],["K","Koch sortant, niveau 2",2602],["X","dimension 3",2603],["S","cube",2604],["EI","26 branches",2605],["X","dimension 5",2606],["C","ellipse",2607],["C","limaçon",2608],["EI","7 branches",2609],["C","rosace",2610],["EI","5 branches",2611],["T","quelconque",2612],["PI","6 côtés",2613],["T","quelconque",2614],["S","tétraèdre",2615],["EI","11 branches",2616],["T","quelconque",2617],["T","quelconque",2618],["PI","6 côtés",2619],["T","quelconque",2620],["S","icosaèdre",2621],["EI","15 branches",2622],["ER","{28/13}",2623],["T","quelconque",2624],["ER","{25/8}",2625],["T","quelconque",2626],["ER","{29/6}",2627],["T","quelconque",2628],["PR","11 côtés",2629],["T","quelconque",2630],["EI","23 branches",2631],["S","icosaèdre",2632],["T","quelconque",2633],["T","presque plat",2634],["PI","9 côtés",2635],["C","cercle",2636],["C","rosace",2637],["EI","14 branches",2638],["X","dimension 6",2639],["T","quelconque",2640],["K","Koch sortant, niveau 2",2641],["S","dodécaèdre",2642],["T","quelconque",2643],["PI","11 côtés",2644],["T","quelconque",2645],["T","quelconque",2646],["PI","8 côtés",2647],["ER","{9/2}",2648],["PI","9 côtés",2649],["T","quelconque",2650],["EI","8 branches",2651],["T","quelconque",2652],["X","dimension 9",2653],["PI","6 côtés",2654],["EI","11 branches",2655],["C","rosace",2656],["X","dimension 8",2657],["X","dimension 6",2658],["C","superellipse",2659],["ER","{28/3}",2660],["T","quelconque",2661],["S","tétraèdre",2662],["ER","{23/8}",2663],["X","dimension 8",2664],["S","dodécaèdre",2665],["T","quelconque",2666],["PI","6 côtés",2667],["X","dimension 4",2668],["S","tétraèdre",2669],["PI","4 côtés",2670],["EI","25 branches",2671],["X","dimension 6",2672],["ER","{29/12}",2673],["EI","5 branches",2674],["T","quelconque",2675],["S","octaèdre",2676],["S","cube",2677],["T","quelconque",2678],["EI","28 branches",2679],["X","dimension 5",2680],["PI","9 côtés",2681],["T","quelconque",2682],["T","quelconque",2683],["T","quelconque",2684],["X","dimension 5",2685],["T","quelconque",2686],["S","cube",2687],["X","dimension 7",2688],["EI","16 branches",2689],["X","dimension 5",2690],["T","quelconque",2691],["C","ellipse",2692],["S","icosaèdre",2693],["PR","7 côtés",2694],["EI","15 branches",2695],["EI","13 branches",2696],["S","cube",2697],["ER","{29/7}",2698],["C","limaçon",2699],["X","dimension 7",2700],["PI","6 côtés",2701],["EI","30 branches",2702],["ER","{16/3}",2703],["EI","18 branches",2704],["EI","12 branches",2705],["T","quelconque",2706],["C","superellipse",2707],["PI","8 côtés",2708],["C","rosace",2709],["PI","5 côtés",2710],["T","quelconque",2711],["X","dimension 8",2712],["PR","5 côtés",2713],["T","quelconque",2714],["T","quelconque",2715],["C","rosace",2716],["PI","7 côtés",2717],["EI","6 branches",2718],["S","icosaèdre",2719],["EI","12 branches",2720],["T","quelconque",2721],["X","dimension 9",2722],["X","dimension 7",2723],["EI","19 branches",2724],["PI","4 côtés",2725],["T","quelconque",2726],["K","Koch sortant, niveau 1",2727],["T","quelconque",2728],["C","ellipse",2729],["T","quelconque",2730],["EI","21 branches",2731],["C","ellipse",2732],["ER","{24/7}",2733],["T","quelconque",2734],["C","rosace",2735],["EI","9 branches",2736],["X","dimension 6",2737],["X","dimension 8",2738],["T","quelconque",2739],["T","quelconque",2740],["C","cercle",2741],["S","tétraèdre",2742],["X","dimension 4",2743],["EI","25 branches",2744],["EI","17 branches",2745],["PI","7 côtés",2746],["ER","{23/6}",2747],["ER","{18/5}",2748],["PI","8 côtés",2749],["K","Koch sortant, niveau 2",2750],["EI","7 branches",2751],["PI","10 côtés",2752],["ER","{29/2}",2753],["EI","13 branches",2754],["T","quelconque",2755],["T","quelconque",2756],["X","dimension 5",2757],["S","icosaèdre",2758],["PI","6 côtés",2759],["S","icosaèdre",2760],["T","quelconque",2761],["EI","7 branches",2762],["S","cube",2763],["C","limaçon",2764],["ER","{28/5}",2765],["EI","6 branches",2766],["T","quelconque",2767],["EI","9 branches",2768],["X","dimension 6",2769],["X","dimension 6",2770],["EI","13 branches",2771],["X","dimension 8",2772],["S","tétraèdre",2773],["T","quelconque",2774],["X","dimension 7",2775],["T","quelconque",2776],["S","dodécaèdre",2777],["X","dimension 9",2778],["ER","{26/5}",2779],["X","dimension 6",2780],["T","quelconque",2781],["S","dodécaèdre",2782],["ER","{23/11}",2783],["S","icosaèdre",2784],["T","quelconque",2785],["C","superellipse",2786],["C","goutte",2787],["T","quelconque",2788],["EI","18 branches",2789],["PI","7 côtés",2790],["X","dimension 4",2791],["ER","{29/14}",2792],["EI","12 branches",2793],["T","quelconque",2794],["K","Koch sortant, niveau 2",2795],["T","quelconque",2796],["S","tétraèdre",2797],["PI","10 côtés",2798],["S","cube",2799],["ER","{15/2}",2800],["ER","{22/5}",2801],["S","tétraèdre",2802],["PI","7 côtés",2803],["EI","14 branches",2804],["T","quelconque",2805],["X","dimension 9",2806],["PI","9 côtés",2807],["PI","12 côtés",2808],["T","quelconque",2809],["X","dimension 7",2810],["T","quelconque",2811],["T","quelconque",2812],["PI","8 côtés",2813],["K","Koch sortant, niveau 2",2814],["S","cube",2815],["C","cercle",2816],["X","dimension 3",2817],["EI","24 branches",2818],["T","quelconque",2819],["EI","30 branches",2820],["EI","23 branches",2821],["ER","{29/4}",2822],["T","quelconque",2823],["ER","{27/11}",2824],["PI","6 côtés",2825],["S","octaèdre",2826],["K","Koch sortant, niveau 2",2827],["T","quelconque",2828],["C","cercle",2829],["PI","10 côtés",2830],["T","quelconque",2831],["ER","{19/8}",2832],["X","dimension 6",2833],["S","cube",2834],["T","quelconque",2835],["C","ellipse",2836],["PI","8 côtés",2837],["S","dodécaèdre",2838],["EI","5 branches",2839],["T","quelconque",2840],["PR","18 côtés",2841],["T","quelconque",2842],["PR","23 côtés",2843],["T","quelconque",2844],["PI","5 côtés",2845],["C","goutte",2846],["PI","7 côtés",2847],["T","quelconque",2848],["T","quelconque",2849],["S","dodécaèdre",2850],["T","quelconque",2851],["X","dimension 6",2852],["X","dimension 3",2853],["K","Koch sortant, niveau 2",2854],["X","dimension 5",2855],["K","Koch sortant, niveau 1",2856],["S","dodécaèdre",2857],["S","dodécaèdre",2858]];
+const FORMES = new Map();
+// une épreuve -> ses tracés (lignes brisées, dans le disque unité), selon sa famille et sa forme
+function formeEpreuve(k){
+  if (FORMES.has(k)) return FORMES.get(k);
+  const [fam, forme, graine] = EPREUVES[k] || ["T", "quelconque", 1858];
+  const rng = Hasard(graine), nb = (forme.match(/\d+/g) || []).map(Number), T = [];
+  const cercle = (n, r = () => 1, a0 = -Math.PI/2) => Array.from({length: n}, (_, i) => { const a = a0 + 2*Math.PI*i/n, q = r(i, a); return [q*Math.cos(a), q*Math.sin(a)]; });
+  const ferme = l => (l.ferme = true, l);
+  if (fam === "T") {
+    const angles = {"équilatéral": [90, 210, 330], "isocèle aigu": [90, 250, 290], "isocèle obtus": [90, 150, 30], "demi-équilatéral": [90, 270, 330], "rectangle isocèle": [90, 225, 315], "presque plat": [170, 10, 185]}[forme];
+    T.push(ferme(angles ? angles.map(a => [Math.cos(a*Math.PI/180), -Math.sin(a*Math.PI/180)]) : Array.from({length: 3}, (_, i) => { const a = 2*Math.PI*i/3 + rng.uniform(-.8, .8), q = rng.uniform(.5, 1); return [q*Math.cos(a), q*Math.sin(a)]; })));
+  } else if (fam === "PR") T.push(ferme(cercle(nb[0] || 5)));
+  else if (fam === "PI") { const n = nb[0] || 6, a = Array.from({length: n}, () => rng.uniform(0, 2*Math.PI)).sort((x, y) => x - y); T.push(ferme(a.map(t => { const q = rng.uniform(.55, 1); return [q*Math.cos(t), q*Math.sin(t)]; }))); }
+  else if (fam === "ER") { const [p, q] = nb.length > 1 ? nb : [5, 2], l = []; for (let i = 0; i <= p; i++) { const a = -Math.PI/2 + 2*Math.PI*((i*q) % p)/p; l.push([Math.cos(a), Math.sin(a)]); } T.push(l); }
+  else if (fam === "EI") { const n = nb[0] || 7, interieur = rng.uniform(.25, .5); T.push(ferme(cercle(2*n, i => i % 2 ? interieur*rng.uniform(.8, 1.2) : rng.uniform(.7, 1)))); }
+  else if (fam === "C") {
+    const r = {cercle: () => 1, ellipse: a => .6/Math.sqrt(Math.pow(.6*Math.cos(a), 2) + Math.pow(Math.sin(a), 2)), goutte: a => .45 + .55*Math.pow(Math.abs(Math.sin(a/2 + Math.PI/4)), 1.5),
+      rosace: (k => a => .3 + .7*Math.abs(Math.cos(k*a)))(3 + Math.floor(rng.uniform(0, 4))), "limaçon": a => (.45 + .55*Math.cos(a)) * .9 + .1,
+      superellipse: (n => a => Math.pow(Math.pow(Math.abs(Math.cos(a)), n) + Math.pow(Math.abs(Math.sin(a)), n), -1/n))(rng.uniform(.7, 3.5))}[forme] || (() => 1);
+    T.push(ferme(cercle(48, (i, a) => r(a), 0)));
+  } else if (fam === "S" || fam === "X") {
+    let V;
+    if (fam === "S") {
+      const f = (1 + Math.sqrt(5))/2;
+      V = {"tétraèdre": [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]], cube: [[-1,-1,-1],[-1,-1,1],[-1,1,-1],[-1,1,1],[1,-1,-1],[1,-1,1],[1,1,-1],[1,1,1]],
+        "octaèdre": [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],
+        "icosaèdre": [[0,1,f],[0,-1,f],[0,1,-f],[0,-1,-f],[1,f,0],[-1,f,0],[1,-f,0],[-1,-f,0],[f,0,1],[-f,0,1],[f,0,-1],[-f,0,-1]],
+        "dodécaèdre": [[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1],[0,1/f,f],[0,-1/f,f],[0,1/f,-f],[0,-1/f,-f],[1/f,f,0],[-1/f,f,0],[1/f,-f,0],[-1/f,-f,0],[f,0,1/f],[-f,0,1/f],[f,0,-1/f],[-f,0,-1/f]]}[forme] || [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+    } else { const d = nb[0] || 4; V = Array.from({length: d + 1}, () => Array.from({length: d}, () => rng.gauss(0, 1))); }
+    // projection : deux directions tirées au hasard (orthonormées), comme une ombre portée
+    const dim = V[0].length, u = Array.from({length: dim}, () => rng.gauss(0, 1)), v = Array.from({length: dim}, () => rng.gauss(0, 1));
+    const pdt = (a, b) => a.reduce((s, x, i) => s + x*b[i], 0), nu = Math.sqrt(pdt(u, u)); u.forEach((x, i) => u[i] = x/nu);
+    const c = pdt(v, u); v.forEach((x, i) => v[i] = x - c*u[i]); const nv = Math.sqrt(pdt(v, v)); v.forEach((x, i) => v[i] = x/nv);
+    let P = V.map(p => [pdt(p, u), pdt(p, v)]);
+    const m = Math.max(...P.map(p => Math.hypot(...p))) || 1; P = P.map(p => [p[0]/m, p[1]/m]);
+    const dist = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+    const dmin = fam === "S" ? Math.min(...V.flatMap((a, i) => V.slice(i + 1).map(b => dist(a, b)))) : Infinity;
+    for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) if (fam === "X" || dist(V[i], V[j]) < dmin*1.01) T.push([P[i], P[j]]);
+  } else if (fam === "K") {
+    const niveau = nb[1] || 1, sens = /rentrant/.test(forme) ? -1 : 1;
+    let l = cercle(3);
+    for (let n = 0; n < niveau; n++) {
+      const s = [];
+      for (let i = 0; i < l.length; i++) {
+        const a = l[i], b = l[(i + 1) % l.length], d = [(b[0]-a[0])/3, (b[1]-a[1])/3];
+        const p = [a[0]+d[0], a[1]+d[1]], q = [a[0]+2*d[0], a[1]+2*d[1]];
+        const pic = [p[0] + d[0]/2 + sens*d[1]*.866, p[1] + d[1]/2 - sens*d[0]*.866];
+        s.push(a, p, pic, q);
+      }
+      l = s;
+    }
+    T.push(ferme(l));
+  }
+  FORMES.set(k, T);
+  return T;
+}
+
+const memoire = {traits: [], vus: new Set(), cnv: null, ctx: null, echelle: 1};
+const PAS_C = N*.62/8;
+function couleurTrait(t){ return t.sorte === "encre" ? teinte.encre : t.sorte === "brume" ? teinte.brume : teinte.craie; }
+// une miniature : la forme de l'épreuve, à la craie, cassée par des tirets, très légère
+
+// =================================================================== former : une graine par heure
+const heure = d => d.toLocaleTimeString("fr-FR", {timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit"});
+// La clé d'heure entre dans la graine : elle est faite de chiffres seuls, pour que tous les navigateurs (et l'enregistreur
+// du dépôt) calculent la même. toLocaleString donnerait « 09 h » ici et « 09 » ailleurs.
+const PARIS = new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23"});
+const partiesParis = d => Object.fromEntries(PARIS.formatToParts(d).map(x => [x.type, x.value]));
+const heureParis = d => partiesParis(d).hour;
+const jourParis = d => { const x = partiesParis(d); return `${x.year}-${x.month}-${x.day}`; };
+// [AUDIT:SEC] Échappement HTML (SEC-01) : couvre & < > " ' ; à utiliser pour toute valeur venue d'un flux avant un innerHTML.
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// =================================================================== mémoire : un état commun, calculé ; et une mémoire locale
+// La graine d'une heure ne dépend plus de ce que cette page a vu : elle est calculée depuis l'historique public de
+// fr.wikipedia, si bien que tout visiteur, à tout moment, retrouve le même tirage.
+const DECALAGE = 2 * 60000;   // une heure de tirage commence à hh:02, quand l'heure écoulée est complète dans l'historique
+const debutHeure = ms => Math.floor((ms - DECALAGE) / 3600000) * 3600000;
+const cleHeure = ms => { const d = new Date(debutHeure(ms) + 60000); return jourParis(d) + "|" + heureParis(d); };
+// La graine d'une heure de tirage vient de l'article le plus modifié pendant l'heure ronde écoulée, rejouée : il est
+// lu dans le fichier de cette heure, où la collecte l'a établi (à égalité, l'ordre alphabétique).
+async function chefDeLHeure(debut){
+  const h = heureJouee(debut - RETARD);
+  if (!h) throw new Error("heure absente");
+  const d = await lireHeure(h.cle);
+  if (!d) throw new Error("heure absente");
+  return d.chef;
+}
+
+// Mémoire locale : propre à ce navigateur, sous une clé préfixée (sur GitHub Pages, tous les dépôts d'un même
+// compte partagent l'origine nom.github.io). Elle ne contient que l'état de l'image et des mesures publiques.
+const CLE_MEMOIRE = "marcel-simplexe/simplexe-i/etat-v2";
+// [AUDIT:ENTREE] État relu du stockage local : rien n'est copié tel quel, chaque champ est validé et borné (SEC-05).
+function relireMemoire(){
+  let o; try { o = JSON.parse(localStorage.getItem(CLE_MEMOIRE) || "null"); } catch (e) { return null; }
+  if (!o || typeof o !== "object" || o.v !== 1) return null;
+  const maint = Date.now(), num = (x, a, b) => typeof x === "number" && Number.isFinite(x) && x >= a && x <= b;
+  const numOuNul = x => x === null || num(x, -1e4, 1e4);
+  if (!num(o.t, maint - 7*864e5, maint + 6e4)) return null;
+  const m = {t: o.t, heure: typeof o.heure === "string" ? o.heure.slice(0, 40) : null, titre: typeof o.titre === "string" ? o.titre.slice(0, 300) : "",
+    kp: Number.isInteger(o.kp) && o.kp >= 0 && o.kp <= 9 ? o.kp : null, graine: Number.isInteger(o.graine) && o.graine >= 0 && o.graine < 100000 ? o.graine : null,
+    etat: {}, phase: num(o.phase, 0, 1e9) ? o.phase : 0, debit: num(o.debit, 0, 1e6) ? o.debit : null, vent: null};
+  const bornes = {rot: [-60, 20], brume: [0, 1], flammes: [0, 1], lx: [-1, 2], ly: [-1, 2], lf: [0, 2], fx: [-1, 2], fy: [-1, 2], ff: [0, 2], dis: [-1, 3]};
+  if (o.etat && typeof o.etat === "object") for (const k in bornes) if (Object.prototype.hasOwnProperty.call(o.etat, k) && num(o.etat[k], ...bornes[k])) m.etat[k] = o.etat[k];
+  const v = o.vent;
+  if (v && typeof v === "object" && num(v.t, maint - 864e5, maint + 6e4) && num(v.v, 100, 3000) && num(v.n, 0, 1000) && num(v.T, 0, 1e8) && numOuNul(v.bt) && numOuNul(v.by) && numOuNul(v.bz))
+    m.vent = {t: v.t, arrivee: num(v.arrivee, v.t, v.t + 864e5) ? v.arrivee : v.t, src: typeof v.src === "string" ? v.src.slice(0, 20) : "", v: v.v, n: v.n, T: v.T, bt: v.bt, by: v.by, bz: v.bz};
+  return m;
+}
+const memo = relireMemoire();
+
+// =================================================================== la dérive : une fonction du temps et des données publiques
+// À chaque instant, l'image ne dépend que de l'heure et de données publiques (historique de fr.wikipedia, mesures de la
+// NOAA) : deux visiteurs qui la regardent au même moment voient la même. Rien ne la heurte : un tirage se fond dans le
+// suivant pendant trois minutes, la géométrie se renouvelle par fondus de quatre-vingt-dix secondes à heures fixes, et
+// tout le reste glisse continûment.
+const LENTEUR = .55;                    // pas du souffle : un cycle en dix secondes environ, qu'on voit vivre
+const FUSION_TIRAGE = 180;              // secondes : passage d'un tirage au suivant, à partir de hh:02
+const FUSION_GEOMETRIE = 90;            // secondes : renouvellement de la figure et de la brume, toutes les dix minutes
+const PERIODE_GEOMETRIE = 600000;
+const au = s => h32(s) / 4294967296;
+const blocs = Array.from({length: 9}, (_, c) => ({a: au("a" + c)*2 - 1, b: au("b" + c)*2 - 1, w: .6 + au("w" + c)*.9, phi: au("p" + c)*6.283}));
+
+// ---------------------------------------------------------------- le vent, lissé dans le temps
+// Série des mesures datées de leur arrivée sur Terre ; le lissage est un noyau triangulaire de douze minutes, centré six
+// minutes avant l'instant : une mesure entre et sort avec un poids nul, la dérive n'a pas d'à-coup.
+let serie = [], serieKp = [];
+function noyau(liste, t, W, champs){
+  const c = t - W/2, acc = {}, poids = {};
+  for (const k of champs) { acc[k] = 0; poids[k] = 0; }
+  let i = 0, j = liste.length;
+  while (i < j) { const m = (i + j) >> 1; if (liste[m].t < t - W) i = m + 1; else j = m; }   // première mesure de la fenêtre
+  for (; i < liste.length && liste[i].t <= t; i++) {
+    const x = liste[i], w = 1 - Math.abs(x.t - c) / (W/2);
+    if (w <= 0) continue;
+    for (const k of champs) if (x[k] !== null && x[k] !== undefined) { acc[k] += w * x[k]; poids[k] += w; }
+  }
+  const r = {}; let vu = false;
+  for (const k of champs) { r[k] = poids[k] ? acc[k] / poids[k] : null; if (poids[k]) vu = true; }
+  return vu ? r : null;
+}
+// sans mesure dans la fenêtre (collecte rattrapée sans vent), le dernier vent connu tient lieu de mesure
+function dernierVent(t){ let m = null; for (const x of serie) { if (x.t > t) break; m = x; } return m; }
+const ventGarde = () => memo && memo.vent ? memo.vent : null;
+function ventA(t){ return noyau(serie, t, 12*60000, ["v", "n", "T", "bt", "by", "bz"]) || dernierVent(t) || ventGarde(); }
+function kpA(t){ const r = noyau(serieKp, t, 30*60000, ["v"]); return r ? r.v : null; }
+// une image ne calcule les réglages qu'une fois, pour les deux scènes et l'origine (moins de calcul, moins de déchets)
+const memoReglages = {t: null, P: null, vt: null, v: null};
+function vieillir(P, t){     // l'âge accentue ce que le vent fait déjà : dislocation, torsion de la brume, densité
+  const g = age(t);
+  P.dislocation += 1.6*g; P.torsion = Math.min(280, P.torsion * (1 + .8*g)); P.brume = Math.min(1, P.brume + .2*g); P.age = g;
+  return P;
+}
+function reglagesA(t){ if (memoReglages.t !== t) { memoReglages.t = t; memoReglages.P = vieillir(reglerVent(ventA(t), kpA(t), new Date(t)), t); } return memoReglages.P; }
+function vitesseA(t){ if (memoReglages.vt !== t) { const w = ventA(t); memoReglages.vt = t; memoReglages.v = borne((w ? w.v : CALME_VENT.v) / 400, .3, 3); } return memoReglages.v; }
+
+// ---------------------------------------------------------------- le souffle : intégrale de la vitesse depuis le tirage
+function phaseDe(sc, t){
+  const k = Math.max(0, Math.floor((t - sc.H) / 60000));
+  while (sc.grille.length <= k) {
+    const j = sc.grille.length, tj = sc.H + j*60000, vj = vitesseA(tj);
+    sc.grille.push({t: tj, v: vj, c: j ? sc.grille[j-1].c + (sc.grille[j-1].v + vj) / 2 * 60 : 0});
+  }
+  const g = sc.grille[k];
+  return LENTEUR * (g.c + (g.v + vitesseA(t)) / 2 * Math.max(0, t - g.t) / 1000);
+}
+
+// ---------------------------------------------------------------- l'historique de fr.wikipedia, rejoué
+const hist = {items: []};
+
+// le foyer : l'article le plus modifié pendant les dix minutes qui précèdent une minute ronde ; il glisse d'une minute à l'autre
+const foyers = new Map();
+function premierApres(l, t){ let i = 0, j = l.length; while (i < j) { const m = (i + j) >> 1; if (l[m].t < t) i = m + 1; else j = m; } return i; }
+function foyerMinute(M){
+  if (foyers.has(M)) return foyers.get(M);
+  const compte = new Map(), l = hist.items;
+  for (let i = premierApres(l, M - 600000); i < l.length && l[i].t < M; i++) compte.set(l[i].titre, (compte.get(l[i].titre) || 0) + 1);
+  let f = null;
+  for (const [titre, c] of compte) if (c > 1 && (!f || c > f.c || (c === f.c && titre < f.titre))) f = {titre, c};
+  const r = f ? (() => { const [x, y] = place(f.titre); return {x: x/N, y: y/N, f: borne(.35 + f.c/12, .35, 1)}; })() : {x: .5, y: .5, f: 0};
+  foyers.set(M, r);       // les données sont rejouées : une minute ne change plus (le cache est vidé à chaque relecture)
+  if (foyers.size > 600) foyers.delete(foyers.keys().next().value);
+  return r;
+}
+function foyerA(t){
+  const M = Math.floor(t / 60000) * 60000, a = foyerMinute(M - 60000), b = foyerMinute(M), u = (t - M) / 60000, s = u*u*(3 - 2*u);
+  return {x: a.x + (b.x - a.x)*s, y: a.y + (b.y - a.y)*s, f: a.f + (b.f - a.f)*s};
+}
+
+// ---------------------------------------------------------------- la mémoire de l'heure, déposée minute par minute
+function toile(L){ const c = document.createElement("canvas"); c.className = "plein"; L.append(c); return c; }
+function trait(x, n){
+  const cle = String(x.rcid), [px, py] = place(x.titre), a = h32(cle, 21) / 4294967296 * 2*Math.PI, d = h32(cle, 23) / 4294967296 * PAS_C * .28;
+  const ampleur = Math.log10(Math.abs(x.delta) + 1);
+  return {k: x.rcid % 1000, x: px + d*Math.cos(a), y: py + d*Math.sin(a), rot: h32(cle, 25) / 4294967296 * 2*Math.PI,
+    taille: (18 + 7*ampleur) * (x.neuf ? 1.6 : 1), epais: x.bot ? .7 : 1.3, tiret: 5 + h32(cle, 27) % 14, trou: 2 + h32(cle, 29) % 6,
+    sorte: x.bot ? "brume" : x.delta < 0 ? "encre" : "craie", a: (x.bot ? .22 : x.delta < 0 ? .30 : .42) / (1 + n/4000)};
+}
+function dessinerTrait(ctx, s, t){
+  const r = t.taille/2;
+  ctx.save(); ctx.translate(t.x*s, t.y*s); ctx.rotate(t.rot); ctx.scale(r*s, r*s);
+  ctx.globalAlpha = t.a; ctx.strokeStyle = couleurTrait(t); ctx.lineWidth = t.epais/(r*s); ctx.lineJoin = "round";
+  ctx.setLineDash([t.tiret/r, t.trou/r]);
+  for (const l of formeEpreuve(t.k)) { ctx.beginPath(); l.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); if (l.ferme) ctx.closePath(); ctx.stroke(); }
+  ctx.restore();
+}
+function preparer(c){
+  // la toile n'est réallouée que si la taille change ; sinon elle est seulement effacée (réallouer toutes les vingt
+  // secondes une toile plein écran coûtait une reprise de texture visible)
+  const d = Math.min(2, devicePixelRatio || 1), cote = Math.max(1, Math.round(carre.clientWidth * d)), ctx = c.getContext("2d"), s = cote / N;
+  if (c.width !== cote || c.height !== cote) { c.width = c.height = cote; c.dataset.clip = ""; }
+  if (c.dataset.clip) ctx.restore();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cote, cote); ctx.save(); c.dataset.clip = "1"; ctx.beginPath();
+  PEANO.forEach(([x, y], i) => i ? ctx.lineTo(x*s, y*s) : ctx.moveTo(x*s, y*s)); ctx.closePath(); ctx.clip();
+  return [ctx, s];
+}
+// Acquis : les modifications d'avant la frontière (quarante secondes avant le dernier multiple de vingt secondes) ;
+// naissant : les vingt secondes qui suivent, dont l'opacité monte avec la tranche en cours ; à la tranche suivante, elles
+// passent dans l'acquis, déjà entières. Une modification apparaît ainsi moins d'une minute après avoir été faite.
+function deposer(sc, t, toutRefaire){
+  const m = sc.mem; if (!m || !teinte) return;
+  const T = 20000, F = Math.floor(t / T) * T - 2*T, fin = sc.H + 3600000;
+  const items = hist.items.filter(x => x.t >= sc.H && x.t < fin);
+  if (toutRefaire) { [m.ctxA, m.sA] = preparer(m.acquis); m.poses = new Set(); m.F = null; }
+  items.forEach((x, n) => { if (x.t < F && !m.poses.has(x.rcid)) { dessinerTrait(m.ctxA, m.sA, trait(x, n)); m.poses.add(x.rcid); } });
+  if (m.F !== F || toutRefaire) {
+    m.F = F; const [ctx, s] = preparer(m.naissant);
+    items.forEach((x, n) => { if (x.t >= F && x.t < F + T) dessinerTrait(ctx, s, trait(x, n)); });
+  }
+  m.naissant.style.opacity = ((t % T) / T).toFixed(3);     // aussi réglée à chaque image, dans animer()
+}
+
+// ---------------------------------------------------------------- l'origine : cent tirages fondus, d'où part la dérive
+// Cent tirages du procédé, chacun sur la courbe de Peano et un solide de Platon (outils/tirer_origine.py), fondus en
+// une image (outils/fondre_origine.py). À l'instant ORIGINE, l'image est exactement cette fusion : les tirages de
+// l'heure n'y sont pas encore. Ensuite la dérive s'en écarte, selon une fonction du temps seule, la même pour tous :
+// les tirages de l'heure montent par-dessus, l'origine pâlit sans jamais disparaître (elle garde 38 % de sa force),
+// et ses neuf morceaux se disloquent peu à peu, tout en respirant au rythme de l'horloge et du vent.
+const ORIGINE = Date.parse("2026-12-05T11:00:00Z");   // midi à Paris, le 5 décembre 2026
+const DEPART = 24 * 3600000;                           // constante de temps : 63 % du chemin en un jour, 95 % en trois
+const depart = t => 1 - Math.exp(-Math.max(0, t - ORIGINE) / DEPART);
+// L'âge : passé le départ, la dérive continue de s'éloigner, de plus en plus lentement et sans borne. Il vaut 0 à
+// l'origine, 0,2 au bout d'un jour, 0,6 d'une semaine, 1 d'un mois, 1,5 de six mois, 2 de deux ans et demi ; les effets
+// sont plafonnés à l'âge 2. Il pâlit encore l'origine, écarte ses morceaux, élargit la dislocation et le balancement de
+// la figure, l'empreinte des épreuves et les écarts de la musique.
+const age = t => Math.min(2, Math.log1p(Math.max(0, t - ORIGINE) / 86400000) / Math.log1p(30));
+const derive = document.getElementById("derive"), origineEl = document.getElementById("origine"), origineCorps = document.getElementById("origineCorps");
+const TUILE = 1/3, FRANGE = .07, morceauxOrigine = [];
+let baseOrigine = null;      // neuf morceaux, chacun débordant de 7 % en fondu sur ses voisins
+// Les fondus des neuf morceaux et du bord sont cuits une fois dans des toiles, à l'ouverture : à chaque image, le
+// navigateur n'a plus qu'à déplacer des images déjà faites (des masques CSS animés coûtent cher, surtout sous Firefox).
+function poserOrigine(){
+  const url = window.__APERCU ? window.__APERCU.origine : "origine/origine.jpg", src = new Image();
+  src.decoding = "async"; src.src = url;
+  src.onerror = () => origineEl.remove();
+  src.decode().then(() => {
+    const S = 1024, fond = document.createElement("canvas"); fond.width = fond.height = S;
+    const f = fond.getContext("2d"); f.drawImage(src, 0, 0, S, S);
+    const rad = f.createRadialGradient(S/2, S/2, 0, S/2, S/2, S/2); rad.addColorStop(.74, "#000"); rad.addColorStop(1, "rgba(0,0,0,0)");
+    f.globalCompositeOperation = "destination-in"; f.fillStyle = rad; f.fillRect(0, 0, S, S);     // le bord se perd dans la nuit
+    fond.className = "origine-base plein"; origineCorps.append(fond); baseOrigine = fond;
+    const cote = Math.round((TUILE + 2*FRANGE) * S), pct = v => (v*100).toFixed(3) + "%";
+    for (let c = 0; c < 9; c++) {
+      const i = c % 3, j = Math.floor(c / 3), x0 = i*TUILE - FRANGE, y0 = j*TUILE - FRANGE, t = document.createElement("canvas");
+      t.width = t.height = cote; const g = t.getContext("2d");
+      g.drawImage(fond, -x0*S, -y0*S);
+      g.globalCompositeOperation = "destination-in";
+      for (const sens of [0, 1]) {         // fondu sur 7 % de part et d'autre de chaque limite intérieure : horizontal, puis vertical
+        const gr = sens ? g.createLinearGradient(0, 0, 0, cote) : g.createLinearGradient(0, 0, cote, 0), a = 2*FRANGE / (TUILE + 2*FRANGE);
+        gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(a, "#000"); gr.addColorStop(1 - a, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr; g.fillRect(0, 0, cote, cote);
+      }
+      t.className = "origine-morceau";
+      t.style.cssText = `position:absolute;left:${pct(x0)};top:${pct(y0)};width:${pct(TUILE + 2*FRANGE)};height:${pct(TUILE + 2*FRANGE)};transform-origin:50% 50%;will-change:transform`;
+      t.dataset.c = c; origineCorps.append(t); morceauxOrigine.push(t);
+    }
+    deuxImages(() => origineEl.classList.add("vue"));
+  }).catch(() => origineEl.remove());
+}
+const frac = x => x - Math.floor(x);
+function animerOrigine(t){
+  const d = depart(t), w = carre.clientWidth / N, v = vitesseA(t), amp = immobile ? 0 : 1.4 + 1.4*v;
+  const g = age(t);
+  origineCorps.style.opacity = ((1 - .62*d) * (1 - .55*Math.min(1, g))).toFixed(4);
+  if (baseOrigine) baseOrigine.style.opacity = (1 - .75*Math.min(1, g)).toFixed(4);     // la copie entière s'efface plus vite que ses morceaux : la dislocation se lit
+  origineCorps.style.transform = immobile ? "" : `rotate(${((1.2 + 2*g)*Math.sin(2*Math.PI*frac(t / 71000))).toFixed(3)}deg) scale(${(1 + .08*g + .012*Math.sin(2*Math.PI*frac(t / 47000))).toFixed(4)})`;
+  derive.style.opacity = d.toFixed(4);
+  for (const im of morceauxOrigine) {
+    const B = blocs[im.dataset.c], ph = 2*Math.PI*frac(t / (21000 / B.w)) + B.phi, ph2 = 2*Math.PI*frac(t / 33000) + B.phi;
+    const tx = (B.b*(1 + 30*d + 110*g) + 2.4*amp*Math.cos(ph)) * w, ty = (B.a*(1 + 24*d + 90*g) + 2.4*amp*Math.sin(ph2)) * w;
+    im.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) rotate(${(B.a*(.2 + 4.5*d + 16*g) + (.7 + 2*g)*amp*Math.sin(ph*.5)).toFixed(3)}deg)`;
+  }
+}
+
+// ---------------------------------------------------------------- les scènes
+let scene = null, sceneAncienne = null, courant = null, teinte = null, CX = N/2, CY = N/2;
+function teinter(r, fondu){
+  monde.style.transitionDuration = document.body.style.transitionDuration = fondu + "s";
+  teinteFond = r.C.nuit; monde.style.background = fond(teinteFond);
+  document.body.style.background = r.fond;
+  document.documentElement.style.setProperty("--nuit", r.fond);
+  document.documentElement.style.setProperty("--flamme", r.flamme);
+  teinte = {craie: r.C.craie, encre: r.C.encre, clair: r.C.clair, flamme: r.C.flamme, brume: r.C.brume_trait};
+}
+// un tirage : graine et heure de tirage H (début, hh:02) ; la géométrie est celle de la dernière dizaine de minutes ronde
+function nouvelleScene(graine, H, fondu){
+  const t = Date.now(), k = Math.max(0, Math.floor((t - H) / PERIODE_GEOMETRIE));
+  const r = construire(graine, reglagesA(H + k*PERIODE_GEOMETRIE), E);
+  const el = document.createElement("div"); el.className = "scene"; el.style.transitionDuration = fondu + "s";
+  const L = {};
+  for (const c of COUCHES) { L[c] = document.createElement("div"); L[c].className = "L L-" + c; el.appendChild(L[c]); }
+  L.lueur.style.background = `radial-gradient(closest-side, ${rgba(r.C.lune, .32)} 0%, ${rgba(r.C.lune, .1)} 45%, ${rgba(r.C.lune, 0)} 100%)`;
+  L.foyer.style.background = `radial-gradient(closest-side, ${rgba(r.C.craie, .2)} 0%, ${rgba(r.C.craie, .06)} 50%, ${rgba(r.C.craie, 0)} 100%)`;
+  const prets = [preparerCouches(r, ["figure", "flammes", "brume", "devant"]).then(out => Promise.all(Object.keys(out).map(c => poserCouche(L[c], out[c], 0))))];
+  const ep = image(`epreuves/${String(graine % 1000 + 1).padStart(4, "0")}.jpg`, "voile-epreuve");
+  ep.onerror = () => ep.remove(); L.epreuve.append(ep);
+  CX = r.cx; CY = r.cy;
+  const orig = `${(r.cx/N*100).toFixed(2)}% ${(r.cy/N*100).toFixed(2)}%`;
+  L.figure.style.transformOrigin = L.flammes.style.transformOrigin = L.memoire.style.transformOrigin = orig;
+  const sc = {el, L, graine, H, k, grille: [], r, mem: {acquis: toile(L.memoire), naissant: toile(L.memoire), poses: new Set(), F: null}};
+  derive.appendChild(el);
+  if (sceneAncienne) { const vieille = sceneAncienne; setTimeout(() => vieille.el.remove(), 2000); }
+  sceneAncienne = scene; scene = sc;
+  Promise.all(prets).then(() => {
+    teinter(r, fondu); deposer(sc, Date.now(), true);
+    // le nouveau tirage se pose par-dessus l'ancien, qui reste entier jusqu'à disparaître dessous : aucune baisse de lumière
+    deuxImages(() => el.classList.add("vue"));
+    if (sceneAncienne) { const vieille = sceneAncienne; setTimeout(() => { vieille.el.querySelectorAll("img.couche-img").forEach(i => URL.revokeObjectURL(i.src)); vieille.el.remove(); if (sceneAncienne === vieille) sceneAncienne = null; }, (fondu + 5) * 1000); }
+  });
+  courant = {graine, nomNuit: r.nomNuit, D: r.D};
+  return sc;
+}
+// renouvellement de la géométrie, à heures fixes : réglages de l'instant rond, fondu long
+// la géométrie de la dizaine k est préparée une minute avant son heure, puis posée à l'heure dite (ou dès qu'elle est prête)
+function preparerRenouvellement(sc, k){
+  if (sc.prochain && sc.prochain.k === k) return;
+  const r = construire(sc.graine, reglagesA(sc.H + k*PERIODE_GEOMETRIE), E);
+  // la figure et les flammes changent toutes les dix minutes ; les brumes, les plus lourdes à peindre, toutes les trente
+  sc.prochain = {k, pret: preparerCouches(r, k % 3 === 0 ? ["figure", "flammes", "brume", "devant"] : ["figure", "flammes"])};
+}
+function renouveler(sc, k){
+  sc.k = k;
+  preparerRenouvellement(sc, k);
+  sc.prochain.pret.then(out => { if (sc.k !== k) return; for (const c of Object.keys(out)) poserCouche(sc.L[c], out[c], FUSION_GEOMETRIE); });
+}
+
+// ---------------------------------------------------------------- le mouvement, image par image
+function animer(sc, t){
+  const P = reglagesA(t), f = immobile ? 0 : phaseDe(sc, t), L = sc.L, w = carre.clientWidth / N, v = vitesseA(t), g = age(t), ample = 1 + 1.2*g;
+  const bx = (14*Math.sin(f) + 5*Math.sin(f*2.3 + 1)) * ample * w + .8*incl.sx, by = 6*Math.sin(f*.7 + 1) * ample * w + .8*incl.sy;
+  L.brume.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) scale(${(1.04 + .02*Math.sin(f*.5)).toFixed(4)}) skewX(${(2.2*Math.sin(f*.8)).toFixed(2)}deg)`;
+  L.devant.style.transform = `translate(${(-bx*1.8).toFixed(1)}px,${(by*1.6).toFixed(1)}px) scale(${(1.06 + .03*Math.sin(f*.6 + 2)).toFixed(4)}) skewX(${(-3*Math.sin(f*.9)).toFixed(2)}deg)`;
+  L.brume.style.opacity = L.devant.style.opacity = P.brume.toFixed(3);
+  const rot = `rotate(${(P.rotation + (2.2 + 5*g)*Math.sin(f*.27)).toFixed(3)}deg) scale(${(1 + .008*Math.sin(f*.4)).toFixed(4)})`;
+  L.figure.style.transform = L.flammes.style.transform = L.memoire.style.transform = rot;
+  L.flammes.style.opacity = P.flammes.toFixed(3);
+  const dis = Math.max(0, P.dislocation - 1), A = 2 + 6*dis + 12*g, amp = (1.6 + 1.6*v) * (1 + .5*g);
+  for (const im of L.figure.querySelectorAll(".morceau")) {
+    const B = blocs[im.dataset.c], ph = f*B.w + B.phi;
+    const tx = (B.b*(3 + 8*dis + 36*g) + 2.6*amp*Math.cos(ph*.7)) * w, ty = (B.a*(2 + 6*dis + 28*g) + 2.6*amp*Math.sin(ph*.9 + 1)) * w;
+    im.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${(B.a*A + Math.sin(ph)*amp).toFixed(2)}deg)`;
+  }
+  if (sc.mem && sc.mem.naissant) sc.mem.naissant.style.opacity = ((t % 20000) / 20000).toFixed(4);
+  const avance = borne((t - sc.H) / 3600000, 0, 1);
+  L.epreuve.style.opacity = (.18 + .12*Math.min(1, g) + .22*Math.sin(Math.PI*avance) + .05*Math.sin(f*.37)).toFixed(3);
+  L.epreuve.style.transform = `rotate(${(-.25*P.rotation).toFixed(2)}deg) scale(${(1 + .015*Math.sin(f*.3)).toFixed(4)})`;
+  const [lx, ly] = tourne([P.lueur.x*N, P.lueur.y*N], [CX, CY], P.rotation);
+  L.lueur.style.transform = `translate(${((lx/N - .41)/.82*100).toFixed(2)}%,${((ly/N - .41)/.82*100).toFixed(2)}%)`;
+  L.lueur.style.opacity = P.lueur.force.toFixed(3);
+  const fo = foyerA(t), [fx, fy] = tourne([fo.x*N, fo.y*N], [CX, CY], P.rotation);
+  L.foyer.style.transform = `translate(${((fx/N - .2)/.4*100).toFixed(2)}%,${((fy/N - .2)/.4*100).toFixed(2)}%)`;
+  L.foyer.style.opacity = fo.f.toFixed(3);
+}
+function boucle(){
+  const t = Date.now();
+  incl.sx += (incl.x - incl.sx) * .06; incl.sy += (incl.y - incl.sy) * .06;          // l'inclinaison, adoucie
+  animerOrigine(t);
+  for (const sc of [sceneAncienne, scene]) if (sc) animer(sc, t);
+  requestAnimationFrame(boucle);
+}
+
+// ---------------------------------------------------------------- le temps qui passe : tirages, géométrie, mémoire
+let heureTirage = null, titreTirage = "", chercheHeure = null;
+function former(h, H, titre, fondu){
+  heureTirage = h; titreTirage = titre;
+  const graine = empreinte(`${h}|${titre}`);
+  nouvelleScene(graine, H, fondu);
+  sauverMemoire();
+}
+function pas(){
+  const t = Date.now(), h = cleHeure(t), H = debutHeure(t) + DECALAGE;
+  if (h !== heureTirage && chercheHeure !== h) {
+    // former : l'article le plus modifié de l'heure ronde écoulée, lu dans l'historique public, donne la graine
+    chercheHeure = h;
+    const premier = heureTirage === null;
+    Promise.race([chefDeLHeure(debutHeure(t) - 3600000), new Promise((_, non) => setTimeout(() => non(new Error("délai")), 12000))])
+      .then(c => c.titre, () => (memo && memo.heure === h ? memo.titre : ""))
+      .then(titre => { if (cleHeure(Date.now()) === h && !(heureTirage === h && courant && courant.graine === empreinte(`${h}|${titre}`))) former(h, H, titre, premier ? 6 : FUSION_TIRAGE); });
+  }
+  if (scene) {
+    const k = Math.floor((t - scene.H) / PERIODE_GEOMETRIE);
+    if (k > scene.k && k < 7) renouveler(scene, k);
+    const suivante = scene.k + 1, avance = scene.H + suivante*PERIODE_GEOMETRIE - t;
+    if (suivante < 7 && avance < 60000 && avance > 0) preparerRenouvellement(scene, suivante);
+    deposer(scene, t, false);
+  }
+}
+function sauverMemoire(){
+  const w = ventA(Date.now());
+  try { localStorage.setItem(CLE_MEMOIRE, JSON.stringify({v: 1, t: Date.now(), heure: heureTirage, titre: titreTirage, kp: null, graine: courant ? courant.graine : null, etat: {}, phase: 0, debit: null,
+    vent: w ? {t: Date.now(), arrivee: Date.now(), src: "", v: w.v, n: w.n, T: w.T, bt: w.bt, by: w.by, bz: w.bz} : null})); } catch (e) {}
+}
+// reprise : si la mémoire porte le tirage de l'heure en cours, il réapparaît aussitôt, à sa place dans la dérive
+function reprendre(){
+  if (!memo || memo.graine === null || memo.heure !== cleHeure(Date.now())) return false;
+  heureTirage = memo.heure; titreTirage = memo.titre;     // la graine sera tout de même vérifiée dans l'historique
+  nouvelleScene(memo.graine, debutHeure(Date.now()) + DECALAGE, 6);
+  return true;
+}
+
+// =================================================================== la veillée : la musique de fond, une fonction du temps
+// Le générateur ne tire rien au hasard : la mélodie est un fil par heure, composé phrase après phrase depuis hh:02 à
+// partir de la graine du tirage, du vent, du Kp et du soleil de Nohant ; les clochettes et le chien sont composés par
+// tranches de vingt secondes (les tranches mêmes où la mémoire dépose les modifications), avec l'historique de
+// fr.wikipedia, exactement comme l'image. Deux visiteurs entendent la même chose au même instant. La matière est
+// celle de Fadette : 573 phrases tirées de ses 175 airs (corpus.py). Le procédé, dans l'ordre :
+//  1. l'heure donne la tonique du bourdon (tirée de la graine, avec les poids des toniques de Fadette) ;
+//  2. chaque phrase lit le mode (le Bz et le Kp : un champ tourné au nord éclaire, au sud assombrit ; le mode ne
+//     change qu'au franchissement net d'un seuil), le tempo (la vitesse du vent), le registre (la hauteur du soleil),
+//     la densité et les voix (la densité du vent, le Kp) ;
+//  3. tant que la dérive est jeune, le fil joue plutôt les airs de Fadette tels quels, dans leur mode ; plus il
+//     s'éloigne de l'origine, plus il recompose : il avance dans l'ordre de diversité du corpus par sauts d'or, et
+//     retient parmi six candidates celle qui s'accorde le mieux au mode, à la densité et à la phrase d'avant ;
+//  4. la phrase est rejouée degré pour degré dans le mode, posée par octaves au plus près de la note précédente,
+//     liée (chaque note tenue jusqu'à la suivante, la dernière jusqu'à la phrase qui la relaie : le chant ne se tait
+//     pas), ornée (coulés de cornemuse), doublée parfois à la tierce ou à la sixte par la vielle, et animée d'écarts
+//     infimes de temps et de force tirés de son empreinte ;
+//  5. chaque modification de Wikipédia que la mémoire fait naître sonne une clochette, à l'instant où son trait
+//     paraît : sa hauteur vient de sa place sur la courbe, sa force de l'ampleur de la modification ;
+//  6. un Kp agité réveille le chien de la vielle, le battement rythmique de la roue.
+// Le son est fait dans la page (Web Audio) : rien n'est chargé que le corpus. Un clic sur l'image donne ou retire
+// le son (le navigateur exige un geste) ; Maj+M enregistre l'heure en cours en fichier MIDI.
+const VEILLEE = {corpus: null, ctx: null, actif: false, prog: 0, cache: new Map(), bourdon: null, graineBourdon: null};
+const TRANCHE = 20000;
+const GAMMES = [[0,2,4,5,7,9,11],[0,2,3,5,7,9,10],[0,1,3,5,7,8,10],[0,2,4,6,7,9,11],[0,2,4,5,7,9,10],[0,2,3,5,7,8,10],[0,1,3,5,6,8,10]];
+const CLARTE = [3, 0, 4, 1, 5, 2];              // du plus clair au plus sombre : lydien, ionien, mixolydien, dorien, éolien, phrygien
+const hz = p => 440 * Math.pow(2, (p - 69) / 12);
+const hache = (cle, a = 0, b = 1) => a + (b - a) * h32(cle) / 4294967296;
+
+// [AUDIT:ENTREE] Corpus musical, servi par le même dépôt : structure vérifiée, nombres bornés, rien d'autre n'est lu.
+async function lireCorpus(){
+  try {
+    const r = await fetch("musique/veillee.json"); if (!r.ok) return;
+    const j = await r.json();
+    if (!j || !Array.isArray(j.airs) || !Array.isArray(j.phrases) || !Array.isArray(j.ordre) || j.phrases.length > 5000) return;
+    const num = (x, a, b) => typeof x === "number" && Number.isFinite(x) && x >= a && x <= b;
+    const airs = j.airs.filter(a => Array.isArray(a) && num(a[1], 0, 11) && num(a[2], 0, 6)).map(a => ({tonique: a[1], mode: a[2], phrases: []}));
+    const phrases = [];
+    for (const p of j.phrases) {
+      if (!Array.isArray(p) || !num(p[0], 0, airs.length - 1) || !Array.isArray(p[1]) || p[1].length > 16) { phrases.push(null); continue; }
+      const notes = p[1].filter(n => Array.isArray(n) && num(n[0], 0, 64) && num(n[1], .01, 16) && num(n[2], -40, 30) && num(n[3], -2, 2) && num(n[4], 1, 127))
+        .map(n => ({t: n[0], l: n[1], d: n[2], a: n[3], v: n[4]}));
+      if (notes.length < 3) { phrases.push(null); continue; }
+      const fin = notes[notes.length - 1], long = Math.max(...notes.map(n => n.t + n.l));
+      const ph = {air: p[0], notes, long, moy: notes.reduce((s, n) => s + n.d, 0) / notes.length, densite: notes.length / long,
+        alt: notes.filter(n => n.a !== 0).length / notes.length, fin: ((fin.d % 7) + 7) % 7};
+      airs[p[0]].phrases.push(phrases.length);
+      phrases.push(ph);
+    }
+    const ordre = j.ordre.filter(i => Number.isInteger(i) && phrases[i]);
+    const poids = new Array(12).fill(0); for (const a of airs) poids[a.tonique]++;
+    VEILLEE.corpus = {airs: airs.filter(a => a.phrases.length), phrases, ordre, poids};
+  } catch (e) {}
+}
+
+// ---------------------------------------------------------------- l'heure : la tonique, tirée de la graine
+function toniqueDe(graine){
+  const P = VEILLEE.corpus.poids, tot = P.reduce((a, b) => a + b, 0);
+  let u = hache("tonique|" + graine) * tot;
+  for (let i = 0; i < 12; i++) { u -= P[i]; if (u < 0) return i; }
+  return 0;
+}
+function sceneA(t){ for (const sc of [scene, sceneAncienne]) if (sc && sc.H <= t) return sc; return null; }
+
+// ---------------------------------------------------------------- une tranche : vingt secondes de veillée
+// ---------------------------------------------------------------- le fil de l'heure : la mélodie ne s'arrête pas
+// La mélodie est un seul fil par heure de tirage, composé phrase après phrase depuis hh:02 : chaque phrase commence où
+// la précédente s'achève, et rien ne la coupe aux bords des tranches. Comme une cornemuse, qui ne se tait pas entre deux
+// phrases, chaque note est tenue jusqu'à la suivante, et la dernière d'une phrase jusqu'à la première de la suivante.
+// Le fil ne dépend que de la graine, de l'heure et des données publiques : tout visiteur le recompose à l'identique
+// depuis hh:02 (au plus 400 phrases par heure, un calcul de quelques millisecondes). Les réglages sont lus au début de
+// chaque phrase : le vent tel qu'il arrive sur Terre (mesuré une heure plus tôt en L1, donc connu de tous), le Kp un
+// quart d'heure en arrière (pour qu'une mesure tardive ne change pas ce qui est déjà joué), le soleil de Nohant.
+const FILS = new Map();
+function filDe(sc){
+  const cle = sc.graine + "|" + sc.H;
+  if (!FILS.has(cle)) {
+    FILS.set(cle, {H: sc.H, graine: sc.graine, ton: toniqueDe(sc.graine), t: sc.H + 1500, n: 0, ev: [], modes: [], idx: null, derniere: null, airAvant: -1, air: null, k: 0, x: 0});
+    if (FILS.size > 3) FILS.delete(FILS.keys().next().value);
+  }
+  return FILS.get(cle);
+}
+// le mode joué à l'instant t : celui de la dernière phrase commencée
+function modeA(F, t){ let m = CLARTE[1]; for (const [tp, md] of F.modes) { if (tp > t) break; m = md; } return m; }
+function reglagesMusique(tp){
+  const w = {...CALME_VENT, ...(ventA(tp) || {})}, kp = kpA(tp - 15*60000) ?? kpA(tp) ?? CALME_VENT.kp;
+  return {v: w.v ?? 400, n: w.n ?? 5, bz: w.bz ?? 0, bt: w.bt ?? 5, kp, sol: soleil(new Date(tp), BERRY.lat, BERRY.lon)};
+}
+function etendre(F, jusqua){
+  const C = VEILLEE.corpus, M = C.ordre.length, saut = Math.max(1, Math.round(M * .6180339887)), saut2 = Math.max(1, Math.round(M * .3819660113));
+  const finHeure = F.H + 3600000;
+  while (F.t < jusqua && F.t < finHeure && F.n < 400) {
+    const tp = F.t, R = reglagesMusique(tp), i = F.n;
+    const temps = 60000 / (54 + 30 * borne((R.v - 300) / 450, 0, 1));
+    // le mode ne change qu'entre deux phrases, et seulement quand le ciel a franchi nettement le seuil
+    const x = borne(2.2 - R.bz / 4 - (R.kp - 2) * .25, 0, 5);
+    if (F.idx === null || (Math.round(x) !== F.idx && Math.abs(x - F.idx) > .8)) F.idx = Math.round(x);
+    const centre = 67 + 3 * borne(R.sol.elev / 15, -1, 1), densiteVoulue = .85 + .6 * borne((R.n - 2) / 12, 0, 1);
+    const g = age(tp), pSeconde = borne(.12 + .1 * Math.log(1 + R.n) + .05 * R.kp + .25 * g, 0, .9), pCoule = borne(.12 + R.kp / 14 + .15 * g, .12, .7);
+    let ph, mode;
+    if (hache(`origine|${F.H}|${i}`) >= depart(tp)) {
+      // près de l'origine : un air de Fadette tel quel, phrase après phrase, puis le suivant
+      if (!F.air || F.k >= F.air.phrases.length) { F.air = C.airs[(h32("air|" + F.graine) + i) % C.airs.length]; F.k = 0; }
+      ph = C.phrases[F.air.phrases[F.k++]]; mode = F.air.mode;
+    } else {
+      F.air = null;
+      const p0 = (h32("pos|" + F.graine) + i * saut) % M;
+      let meilleur = -Infinity;
+      for (let k = 0; k < 6; k++) {
+        const cand = C.phrases[C.ordre[(p0 + k * saut2) % M]];
+        const note = - 1.1 * cand.alt + (cand.fin === 0 ? 1.2 : cand.fin === 4 ? .9 : cand.fin === 2 ? .5 : 0)
+          - .9 * Math.abs(cand.densite - densiteVoulue) - (cand.air === F.airAvant ? 1.5 : 0) + hache(`c|${F.H}|${i}|${k}`, 0, .25);
+        if (note > meilleur) { meilleur = note; ph = cand; }
+      }
+      mode = CLARTE[F.idx];
+      // avec l'âge, une phrase sur quatre au plus glisse dans le mode voisin, plus clair ou plus sombre
+      if (hache(`mutation|${F.H}|${i}`) < .25 * Math.min(1, g)) mode = CLARTE[borne(F.idx + (hache(`sens|${F.H}|${i}`) < .5 ? -1 : 1), 0, 5)];
+    }
+    F.airAvant = ph.air;
+    F.modes.push([tp, mode]);
+    const pitch = (dg, a, oct) => { const g = GAMMES[mode], k = ((dg % 7) + 7) % 7; return 60 + F.ton + g[k] + 12 * Math.floor(dg / 7) + a + 12 * oct; };
+    let oct = 0, cout = Infinity;
+    for (let o = -3; o <= 3; o++) {
+      const premier = pitch(ph.notes[0].d, ph.notes[0].a, o), moyen = pitch(Math.round(ph.moy), 0, o);
+      const c = Math.abs(moyen - centre) * .6 + (F.derniere === null ? 0 : Math.abs(premier - F.derniere.p));
+      if (c < cout) { cout = c; oct = o; }
+    }
+    // la dernière note de la phrase d'avant est tenue jusqu'ici
+    if (F.derniere) F.derniere.dur = Math.max(F.derniere.dur, tp - F.derniere.t + 40);
+    const seconde = hache(`2|${F.H}|${i}`) < pSeconde, intervalle = hache(`i|${F.H}|${i}`) < .7 ? -2 : -5;
+    const entree = i === 0 ? .55 : 1;                          // la première phrase de l'heure entre doucement
+    const notes = ph.notes, tranche = Math.floor(tp / TRANCHE);
+    notes.forEach((nt, j) => {
+      const cle = `${F.H}|${i}|${j}`, xj = notes.length > 1 ? j / (notes.length - 1) : 0;
+      const p = borne(pitch(nt.d, nt.a, oct), 50, 86), arc = .78 + .22 * Math.sin(Math.PI * xj);
+      const t0 = tp + nt.t * temps + hache("j|" + cle, -14, 14);
+      const suite = j + 1 < notes.length ? notes[j + 1].t * temps : null;
+      const duree = suite !== null ? Math.max(nt.l * temps, suite - nt.t * temps + 30) : nt.l * temps;       // tenue jusqu'à la suivante
+      const force = borne(nt.v / 110 * arc * hache("v|" + cle, .86, 1.04) * entree, .2, 1);
+      if (j > 0 && nt.l >= .9 && hache("g|" + cle) < pCoule) F.ev.push({t: t0 - 60, dur: 70, p: borne(pitch(nt.d + 1, 0, oct), 50, 88), v: force * .55, voix: "chanter", pan: -.18, s: tranche});
+      const e = {t: t0, dur: duree, p, v: force, voix: "chanter", pan: -.18, s: tranche};
+      F.ev.push(e);
+      if (seconde && nt.l >= .45) F.ev.push({t: t0 + 28, dur: nt.l * temps * .96, p: borne(pitch(nt.d + intervalle, nt.a, oct), 45, 80), v: force * .55, voix: "vielle", pan: .28, s: tranche});
+      if (j === notes.length - 1) F.derniere = e;
+    });
+    F.t = tp + ph.long * temps + hache(`souffle|${F.H}|${i}`, .15, .5) * temps;     // un souffle bref, comblé par la note tenue
+    F.n++;
+  }
+  // à la fin de l'heure, le fil se tait pendant que le suivant entre : la note tenue s'éteint à hh:02
+  if (F.t >= finHeure && F.derniere) F.derniere.dur = Math.min(F.derniere.dur, finHeure + 400 - F.derniere.t);
+}
+
+// ---------------------------------------------------------------- une tranche : ce qui commence pendant ces vingt secondes
+function composer(s){
+  if (VEILLEE.cache.has(s)) return VEILLEE.cache.get(s);
+  const C = VEILLEE.corpus, ts = s * TRANCHE, sc = sceneA(ts);
+  if (!C || !sc || ts >= sc.H + 3600000) return null;        // l'heure de cette scène est finie : on attend le tirage suivant
+  const F = filDe(sc);
+  etendre(F, ts + 2 * TRANCHE);        // une tranche d'avance : la note tenue connaît la phrase qui la relaie
+  // la mélodie de la tranche : les phrases du fil qui y commencent (une phrase peut déborder sur la suivante)
+  const ev = F.ev.filter(e => e.s === s);
+  const R = reglagesMusique(ts), ton = F.ton, modeTranche = modeA(F, ts), temps = 60000 / (54 + 30 * borne((R.v - 300) / 450, 0, 1)), kp = R.kp;
+  // les clochettes : les modifications qui naissent dans la mémoire pendant cette tranche (mêmes bornes que deposer)
+  const F0 = ts - 2 * TRANCHE;
+  const nees = hist.items.filter(x => x.t >= F0 && x.t < F0 + TRANCHE).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.rcid - b.rcid).slice(0, 10);
+  const accord = [0, 2, 4, 7, 9, 11, 14];
+  for (const x of nees) {
+    const [px] = place(x.titre), deg = accord[h32(x.titre, 3) % accord.length];
+    const mx = modeA(F, x.t - F0 + ts), p = 72 + ton + GAMMES[mx][deg % 7] + 12 * Math.floor(deg / 7);
+    const force = borne(Math.log10(Math.abs(x.delta) + 1) / 4, .15, 1) * (x.bot ? .5 : 1);
+    ev.push({t: x.t - F0 + ts, dur: 2600, p: borne(p, 72, 100), v: force, voix: "cloche", pan: borne((px / N - .5) * 1.6, -.8, .8)});
+    if (x.neuf) ev.push({t: x.t - F0 + ts + 90, dur: 2600, p: borne(p + 7, 72, 103), v: force * .6, voix: "cloche", pan: borne((px / N - .5) * 1.6, -.8, .8)});
+  }
+  // le chien : la roue qui bat les temps quand le ciel s'agite
+  if (kp >= 4) for (let tt = ts; tt < ts + TRANCHE; tt += temps / 2)
+    ev.push({t: tt + hache("ch|" + tt, -8, 8), dur: 70, p: 48 + ton, v: borne((kp - 3) / 6, .1, .8) * (Math.round((tt - ts) / (temps / 2)) % 2 ? .55 : 1), voix: "chien", pan: .3});
+  const r = {ev: ev.sort((a, b) => a.t - b.t), ton, graine: F.graine, mode: modeTranche, tempo: 60000 / temps, bt: R.bt, origine: !!F.air};
+  VEILLEE.cache.set(s, r);
+  if (VEILLEE.cache.size > 400) VEILLEE.cache.delete(VEILLEE.cache.keys().next().value);
+  return r;
+}
+
+// ---------------------------------------------------------------- le son : cornemuse, vielle, bourdon, clochettes
+function bruit(n, graine){ const r = Hasard(graine), b = new Float32Array(n); for (let i = 0; i < n; i++) b[i] = r.random() * 2 - 1; return b; }
+function monterSon(ctx = new (window.AudioContext || window.webkitAudioContext)()){
+  const maitre = ctx.createGain(); maitre.gain.value = 0;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+  maitre.connect(comp).connect(ctx.destination);
+  // la salle : une réponse de trois secondes et demie, faite d'un bruit déterministe qui s'éteint
+  const rev = ctx.createConvolver(), L = Math.floor(ctx.sampleRate * 3.4), ir = ctx.createBuffer(2, L, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const b = bruit(L, 1858 + c), o = ir.getChannelData(c); for (let i = 0; i < L; i++) o[i] = b[i] * Math.pow(1 - i / L, 2.6) * (i < ctx.sampleRate * .012 ? i / (ctx.sampleRate * .012) : 1); }
+  rev.buffer = ir; const humide = ctx.createGain(); humide.gain.value = .34; rev.connect(humide).connect(maitre);
+  const sec = ctx.createGain(); sec.gain.value = .8; sec.connect(maitre);
+  // l'anche : harmoniques impaires fortes, paires présentes, comme un hautbois de village
+  const H = [0, 1, .5, .78, .3, .52, .22, .34, .14, .2, .08, .12, .05];
+  const anche = ctx.createPeriodicWave(new Float32Array(H.length), new Float32Array(H));
+  const chienBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .08), ctx.sampleRate); chienBuf.copyToChannel(bruit(chienBuf.length, 31), 0);
+  VEILLEE.ctx = ctx; Object.assign(VEILLEE, {maitre, rev, sec, anche, chienBuf});
+}
+function sortie(pan, envoi){
+  const {ctx, rev, sec} = VEILLEE, p = ctx.createStereoPanner(); p.pan.value = pan;
+  const e = ctx.createGain(); e.gain.value = envoi; p.connect(sec); p.connect(e).connect(rev);
+  return p;
+}
+function jouer(e, a){
+  const {ctx, anche} = VEILLEE, f = hz(e.p), dur = e.dur / 1000, fin = a + dur;
+  if (a + dur < ctx.currentTime) return;
+  const g = ctx.createGain(); g.gain.value = 0;
+  if (e.voix === "chanter") {
+    const o = ctx.createOscillator(); o.setPeriodicWave(anche);
+    o.frequency.setValueAtTime(f * .988, a); o.frequency.exponentialRampToValueAtTime(f, a + .035);        // l'anche attaque un peu bas
+    const flot = ctx.createOscillator(), fg = ctx.createGain(); flot.frequency.value = .6 + (e.p % 5) * .13; fg.gain.value = 3;   // et ne tient jamais tout à fait droit
+    flot.connect(fg).connect(o.detune); flot.start(a); flot.stop(fin + .05);
+    const fo = ctx.createBiquadFilter(); fo.type = "peaking"; fo.frequency.value = 1350; fo.Q.value = 1.3; fo.gain.value = 6;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4200;
+    o.connect(fo).connect(lp).connect(g).connect(sortie(e.pan, .45));
+    g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.24 * e.v, a + .014); g.gain.setValueAtTime(.24 * e.v, Math.max(a + .015, fin - .03)); g.gain.linearRampToValueAtTime(0, fin + .02);
+    o.start(a); o.stop(fin + .05);
+  } else if (e.voix === "vielle") {
+    const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = f;
+    const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 5.3; vg.gain.setValueAtTime(0, a); vg.gain.linearRampToValueAtTime(f * .0025, a + .35);
+    vib.connect(vg).connect(o.frequency);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2200; lp.Q.value = .6;
+    o.connect(lp).connect(g).connect(sortie(e.pan, .5));
+    g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.12 * e.v, a + .07); g.gain.setValueAtTime(.12 * e.v, Math.max(a + .08, fin - .1)); g.gain.linearRampToValueAtTime(0, fin + .12);
+    o.start(a); vib.start(a); o.stop(fin + .15); vib.stop(fin + .15);
+  } else if (e.voix === "cloche") {
+    const out = sortie(e.pan, .75);
+    [[1, 1, 2.6], [2.76, .32, 1.2], [5.4, .12, .6]].forEach(([r, amp, dec]) => {
+      const o = ctx.createOscillator(), gg = ctx.createGain(); o.frequency.value = f * r;
+      gg.gain.setValueAtTime(0, a); gg.gain.linearRampToValueAtTime(.07 * e.v * amp, a + .004); gg.gain.exponentialRampToValueAtTime(1e-4, a + dec);
+      o.connect(gg).connect(out); o.start(a); o.stop(a + dec + .05);
+    });
+    return;
+  } else if (e.voix === "chien") {
+    const b = ctx.createBufferSource(); b.buffer = VEILLEE.chienBuf;
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f * 6; bp.Q.value = 4;
+    b.connect(bp).connect(g).connect(sortie(e.pan, .3));
+    g.gain.setValueAtTime(.05 * e.v, a); g.gain.exponentialRampToValueAtTime(1e-4, a + .07);
+    b.start(a); b.stop(a + .08);
+  }
+}
+// le bourdon : tonique et quinte de l'heure, tenus ; au changement d'heure, ils glissent pendant que le tirage se fond
+function bourdon(r, a){
+  const {ctx} = VEILLEE;
+  const f = [hz(48 + r.ton - (r.ton > 7 ? 12 : 0)), hz(55 + r.ton - (r.ton > 7 ? 12 : 0))];
+  if (!VEILLEE.bourdon) {
+    const out = sortie(.1, .4), lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 650; lp.connect(out);
+    const g = ctx.createGain(); g.gain.value = .0; g.connect(lp);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .13; lg.gain.value = .014; lfo.connect(lg).connect(g.gain); lfo.start();
+    const osc = [];
+    for (const [k, c] of [[0, -3], [0, 3], [1, -2], [1, 2]]) { const o = ctx.createOscillator(); o.type = "sawtooth"; o.detune.value = c; o.frequency.value = f[k]; o.connect(g); o.start(); osc.push([o, k]); }
+    g.gain.setTargetAtTime(.06, a, 2);
+    VEILLEE.bourdon = {osc, lp, g};
+  }
+  if (VEILLEE.graineBourdon !== r.graine) {
+    VEILLEE.graineBourdon = r.graine;
+    for (const [o, k] of VEILLEE.bourdon.osc) o.frequency.setTargetAtTime(f[k], a, 2.5);     // le bourdon rejoint la nouvelle tonique en quelques secondes
+  }
+  VEILLEE.bourdon.lp.frequency.setTargetAtTime(borne(450 + 40 * r.bt, 450, 1400), a, 8);   // le champ total éclaire le bourdon
+}
+function planifier(){
+  if (!VEILLEE.actif || !VEILLEE.ctx) return;
+  const now = Date.now(), dec = VEILLEE.ctx.currentTime - now / 1000, fin = now + 1600;
+  for (let s = Math.floor(VEILLEE.prog / TRANCHE) - 1; s <= Math.floor(fin / TRANCHE); s++) {     // une phrase commencée dans la tranche d'avant peut finir dans celle-ci
+    const r = composer(s); if (!r) continue;
+    if (s * TRANCHE + TRANCHE > VEILLEE.prog) bourdon(r, Math.max(VEILLEE.ctx.currentTime, s * TRANCHE / 1000 + dec));
+    for (const e of r.ev) if (e.t >= VEILLEE.prog && e.t < fin && e.t >= now - 40) jouer(e, Math.max(VEILLEE.ctx.currentTime + .005, e.t / 1000 + dec));
+  }
+  VEILLEE.prog = fin;
+}
+function basculerSon(){
+  if (!VEILLEE.corpus) return;
+  if (!VEILLEE.ctx) monterSon();
+  const {ctx, maitre} = VEILLEE;
+  if (!VEILLEE.actif) {
+    VEILLEE.actif = true; VEILLEE.prog = Date.now();
+    ctx.resume(); maitre.gain.cancelScheduledValues(ctx.currentTime); maitre.gain.setTargetAtTime(.9, ctx.currentTime, 1.4);
+    planifier();
+  } else {
+    VEILLEE.actif = false; maitre.gain.cancelScheduledValues(ctx.currentTime); maitre.gain.setTargetAtTime(0, ctx.currentTime, .6);
+  }
+}
+
+// ---------------------------------------------------------------- le fichier MIDI de l'heure en cours (Maj+M)
+function midiHeure(){
+  const now = Date.now(), H = debutHeure(now) + DECALAGE, pistes = {chanter: [0, 109], vielle: [1, 110], cloche: [2, 14], chien: [3, 110]}, ev = [];
+  let r0 = null;
+  for (let s = Math.floor(H / TRANCHE); s <= Math.floor(now / TRANCHE); s++) { const r = composer(s); if (!r) continue; r0 = r0 || r; for (const e of r.ev) if (e.t >= H && e.t < now) ev.push(e); }
+  if (!r0) return null;
+  const tick = ms => Math.max(0, Math.round((ms - H) * .96));        // 120 à la noire, 480 tics : 0,96 tic par milliseconde
+  const vl = n => { const o = [n & 127]; while ((n >>= 7)) o.unshift((n & 127) | 128); return o; };
+  const piste = l => { const rang = m => m[0] === 255 ? 0 : (m[0] & 240) === 192 ? 1 : (m[0] & 240) === 128 ? 2 : 3;
+    l.sort((a, b) => a[0] - b[0] || rang(a[1]) - rang(b[1])); let t = 0; const o = []; for (const [tt, m] of l) { o.push(...vl(tt - t), ...m); t = tt; } o.push(0, 255, 47, 0);
+    return [77, 84, 114, 107, (o.length >>> 24) & 255, (o.length >>> 16) & 255, (o.length >>> 8) & 255, o.length & 255, ...o]; };
+  const tracks = [piste([[0, [255, 81, 3, 7, 161, 32]], [0, [255, 3, 10, ...[..."Simplexe I"].map(c => c.charCodeAt(0))]]])];
+  for (const [voix, [ch, prog]] of Object.entries(pistes)) {
+    const l = [[0, [192 | ch, prog]]];
+    for (const e of ev) if (e.voix === voix) { const p = Math.round(e.p), v = borne(Math.round(e.v * 110), 1, 127); l.push([tick(e.t), [144 | ch, p, v]], [tick(e.t + e.dur), [128 | ch, p, 0]]); }
+    tracks.push(piste(l));
+  }
+  const b = 48 + r0.ton - (r0.ton > 7 ? 12 : 0);       // le bourdon de l'heure, canal 5
+  tracks.push(piste([[0, [196, 110]], [0, [148, b, 40]], [0, [148, b + 7, 40]], [tick(now), [132, b, 0]], [tick(now), [132, b + 7, 0]]]));
+  const tete = [77, 84, 104, 100, 0, 0, 0, 6, 0, 1, 0, tracks.length, 1, 224];
+  return new Blob([new Uint8Array([...tete, ...tracks.flat()])], {type: "audio/midi"});
+}
+function enregistrerMidi(){
+  const b = midiHeure(); if (!b) return;
+  const a = document.createElement("a"), cle = cleHeure(Date.now()).replace("|", "_") + "h";
+  a.href = URL.createObjectURL(b); a.download = `simplexe-i-veillee_${cle}.mid`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// =================================================================== la page : l'image et un mot
+// un clic donne ou retire le son ; un double clic met en plein écran (le clic simple attend de savoir s'il est double)
+let clicEnAttente = null;
+monde.addEventListener("click", () => {
+  // dans le geste même : réveiller le son et demander l'inclinaison (Safari l'exige) ; la bascule attend le double clic éventuel
+  demanderInclinaison();
+  try { if (VEILLEE.corpus && !VEILLEE.ctx) monterSon(); if (VEILLEE.ctx) VEILLEE.ctx.resume(); } catch (e) {}
+  clearTimeout(clicEnAttente); clicEnAttente = setTimeout(basculerSon, 320);
+});
+monde.addEventListener("dblclick", () => { clearTimeout(clicEnAttente); try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} });
+addEventListener("keydown", e => { if (e.key === "M" && e.shiftKey && !e.ctrlKey && !e.metaKey) enregistrerMidi(); });
+let repos;
+const eveil = () => { document.body.classList.remove("repos"); clearTimeout(repos); repos = setTimeout(() => document.body.classList.add("repos"), 3000); };
+for (const ev of ["mousemove", "pointerdown", "keydown", "touchstart"]) addEventListener(ev, eveil, {passive: true});
+eveil();
+// un autre format d'écran : la brume s'étend aux nouveaux bords, la mémoire se redessine à la nouvelle taille
+let attente;
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", () => { orienter(); dispatchEvent(new Event("resize")); });
+addEventListener("orientationchange", () => { orienter(); });
+orienter();
+addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => {
+  orienter(); E = etendueEcran();
+  if (!scene) return;
+  const r = construire(scene.graine, reglagesA(scene.H + scene.k*PERIODE_GEOMETRIE), E);
+  preparerCouches(r, ["brume", "devant"]).then(out => { for (const c of Object.keys(out)) poserCouche(scene.L[c], out[c], 1); });
+  deposer(scene, Date.now(), true);
+}, 400); });
+
+(async () => {
+  const delai = ms => new Promise(r => setTimeout(r, ms));
+  poserOrigine();
+  lireCorpus();
+  setInterval(planifier, 250);
+  requestAnimationFrame(boucle);          // l'origine respire dès l'ouverture, avant même les flux
+  await Promise.race([lireIndex().then(chargerDonnees), delai(15000)]);
+  reprendre();
+  pas();
+  setInterval(pas, 1000);
+  setInterval(() => chargerDonnees(), 60000);                 // les fichiers d'une heure ne changent plus : on suit seulement le temps
+  setInterval(() => lireIndex(), 10 * 60 * 1000);
+  setInterval(sauverMemoire, 10000);
+  addEventListener("pagehide", sauverMemoire);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) sauverMemoire(); });
+})();
+}
+</script>
+</body>
+</html>
