@@ -864,7 +864,7 @@ function deposer(sc, t, toutRefaire){
 // l'heure n'y sont pas encore. Ensuite la dérive s'en écarte, selon une fonction du temps seule, la même pour tous :
 // les tirages de l'heure montent par-dessus, l'origine pâlit sans jamais disparaître (elle garde 38 % de sa force),
 // et ses neuf morceaux se disloquent peu à peu, tout en respirant au rythme de l'horloge et du vent.
-const ORIGINE = Date.parse("2026-12-05T11:00:00Z");   // midi à Paris, le 5 décembre 2026
+const ORIGINE = Date.parse("2026-12-07T11:00:00Z");   // midi à Paris, le 7 décembre 2026
 const DEPART = 24 * 3600000;                           // constante de temps : 63 % du chemin en un jour, 95 % en trois
 const depart = t => 1 - Math.exp(-Math.max(0, t - ORIGINE) / DEPART);
 // L'âge : passé le départ, la dérive continue de s'éloigner, de plus en plus lentement et sans borne. Il vaut 0 à
