@@ -1,16 +1,20 @@
-# Journal d'exécution de Simplexe I (Marcel Simplexe), composé chaque nuit à minuit, heure de Paris.
-# Le planificateur ne connaît que l'UTC : deux lancements (22:05 et 23:05 UTC) couvrent l'heure d'été et l'heure
-# d'hiver ; journal.py ne compose qu'entre 0 h et 3 h à Paris et ne refait jamais une édition déjà parue.
+# Journal d'exécution de Simplexe I (Marcel Simplexe) : une édition par jour de Paris, composée dès la première
+# occasion après minuit à Paris. Les planifications de GitHub sont souvent retardées ou sautées : la tâche ne compte
+# donc pas sur une heure précise. Elle se lance à la fin de chaque collecte horaire, et toutes les deux heures en
+# secours ; elle regarde d'abord si l'édition du jour existe, et ne compose que si elle manque. Une édition parue
+# n'est jamais refaite (sauf lancement manuel forcé).
 name: Journal d'exécution
 
 on:
+  workflow_run:
+    workflows: ["Enregistrer l'heure"]
+    types: [completed]
   schedule:
-    - cron: "5 22 * * *"
-    - cron: "5 23 * * *"
+    - cron: "41 */2 * * *"
   workflow_dispatch:
     inputs:
       forcer:
-        description: "Composer maintenant, même hors de la nuit (l'édition du jour est remplacée)"
+        description: "Recomposer l'édition du jour même si elle existe déjà"
         type: boolean
         default: false
 
@@ -27,10 +31,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-        with:
-          path: depot
-          fetch-depth: 30
+      - name: L'édition du jour existe-t-elle ?
+        id: besoin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          E=$(TZ=Europe/Paris date +%F)
+          if [ "${{ inputs.forcer }}" = "true" ]; then echo "composer=oui" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if gh api "repos/${GITHUB_REPOSITORY}/contents/pieces/editions/simplexe-i-III-journal-${E}.pdf" --silent 2>/dev/null; then
+            echo "L'édition du ${E} existe déjà : rien à faire."
+          else
+            echo "composer=oui" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Garder les planifications actives
         env:
@@ -38,33 +50,34 @@ jobs:
         run: |
           for w in enregistrer.yml journal.yml; do gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${w}/enable" || true; done
 
-      - name: Est-ce la nuit à Paris ?
-        id: nuit
-        run: |
-          H=$(TZ=Europe/Paris date +%H)
-          if [ "${{ inputs.forcer }}" = "true" ] || [ "$((10#$H))" -le 2 ]; then echo "composer=oui" >> "$GITHUB_OUTPUT"; else echo "Il est ${H} h à Paris : rien à faire."; fi
+      - uses: actions/checkout@v4
+        if: steps.besoin.outputs.composer == 'oui'
+        with:
+          ref: main
+          path: depot
+          fetch-depth: 30
 
       - name: Lire l'archive
-        if: steps.nuit.outputs.composer == 'oui'
+        if: steps.besoin.outputs.composer == 'oui'
         working-directory: depot
         run: |
           if git fetch --depth=1 origin archive; then git worktree add ../archive FETCH_HEAD; else echo "pas encore d'archive"; mkdir -p ../archive; fi
 
       - name: Installer XeLaTeX
-        if: steps.nuit.outputs.composer == 'oui'
+        if: steps.besoin.outputs.composer == 'oui'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends texlive-xetex texlive-lang-french texlive-latex-extra texlive-fonts-recommended fonts-lmodern
+          sudo apt-get install -y -q --no-install-recommends texlive-xetex texlive-latex-recommended texlive-lang-french texlive-latex-extra texlive-fonts-recommended fonts-lmodern
 
       - name: Composer l'édition
-        if: steps.nuit.outputs.composer == 'oui'
+        if: steps.besoin.outputs.composer == 'oui'
         run: |
           FORCER=""; [ "${{ inputs.forcer }}" = "true" ] && FORCER="--forcer"
-          python3 depot/outils/journal.py --archive archive --pieces depot/pieces --minuit $FORCER \
+          python3 depot/outils/journal.py --archive archive --pieces depot/pieces $FORCER \
             --depot "https://github.com/${GITHUB_REPOSITORY}/blob/archive/"
 
       - name: Publier
-        if: steps.nuit.outputs.composer == 'oui'
+        if: steps.besoin.outputs.composer == 'oui'
         working-directory: depot
         run: |
           git config user.name "Marcel Simplexe"
