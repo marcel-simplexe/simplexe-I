@@ -11,7 +11,7 @@
 \pagedetitre
 \sloppy
 
-Ce mode opératoire installe Simplexe I dans un dépôt GitHub qui existe déjà, avec un compte qui existe déjà. Tout se fait dans le navigateur, sur le site de GitHub~: rien à installer, aucune commande à écrire. À la fin, le logiciel a une adresse publique et tourne seul~: chaque heure, il relève ses données, et chaque nuit, il fait paraître son journal. Comptez une heure la première fois~; l'essentiel du temps se passe à attendre que les fichiers montent.
+Ce mode opératoire installe Simplexe I dans un dépôt GitHub qui existe déjà, avec un compte qui existe déjà. Tout se fait dans le navigateur, sur le site de GitHub~: rien à installer, aucune commande à écrire. À la fin, le logiciel a une adresse publique et tourne seul~: chaque heure, il relève ses données, et chaque jour, il fait paraître son journal. Comptez une heure la première fois~; l'essentiel du temps se passe à attendre que les fichiers montent.
 
 Dans ce texte, \texttt{VOTRE-COMPTE} désigne votre nom d'utilisateur GitHub et \texttt{VOTRE-DEPOT} le nom du dépôt. Remplacez-les par les vôtres. Les écrans de GitHub sont en anglais~: les boutons sont écrits ici tels qu'ils apparaissent, encadrés, par exemple \bouton{Settings}. Leur place exacte peut légèrement changer d'une version de GitHub à l'autre~; leur nom, rarement.
 
@@ -64,7 +64,7 @@ Chaque envoi fait depuis le site porte le nom affiché de votre compte et une ad
 \item Vérifiez que \champ{Commit directly to the main branch} est coché.
 \item Cliquez sur le bouton vert \bouton{Commit changes}.
 \end{enumerate}
-\voir{la page du dépôt, avec les dossiers \texttt{donnees}, \texttt{musique}, \texttt{origine}, \texttt{outils}, \texttt{pieces} et les fichiers \texttt{index.html} et \texttt{LISEZMOI.md}. Des dossiers, et non une longue liste de fichiers en vrac.}
+\voir{la page du dépôt, avec les dossiers \texttt{musique}, \texttt{origine}, \texttt{outils}, \texttt{pieces} et les fichiers \texttt{index.html} et \texttt{LISEZMOI.md}. Des dossiers, et non une longue liste de fichiers en vrac.}
 \attention{si les fichiers sont arrivés en vrac, sans leurs dossiers, le navigateur n'a pas transmis les dossiers. Changez de navigateur (Chrome ou Edge) et refaites cette étape.}
 
 \section{Étape 5 — Envoyer les lots 2 à 12}
@@ -77,7 +77,7 @@ Pour chaque lot, recommencez l'étape~4 avec le dossier suivant~: revenez à la 
 Lot & Ce qu'il contient & Taille & Fait \\
 \midrule
 \endhead
-1 & la page, la musique, l'origine, les outils, les pièces & 30 fichiers, 1,7~Mo & \case \\
+1 & la page, la musique, l'origine, les outils, les pièces & 29 fichiers, 1,7~Mo & \case \\
 2 & les cent tirages de l'origine & 100 fichiers, 28~Mo & \case \\
 3 & épreuves 0001 à 0100 & 100 fichiers, 4,5~Mo & \case \\
 4 & épreuves 0101 à 0200 & 100 fichiers, 4,4~Mo & \case \\
@@ -107,7 +107,7 @@ Les tâches automatiques doivent se trouver dans un dossier dont le nom commence
 \item Cliquez sur le bouton vert \bouton{Commit changes\ldots}, puis de nouveau sur \bouton{Commit changes}.
 \end{enumerate}
 
-\subsection{Le journal de la nuit}
+\subsection{Le journal d'exécution}
 Recommencez avec le second fichier~: nom \texttt{.github/workflows/journal.yml}, texte copié depuis \texttt{taches/journal.yml.txt}.
 
 \voir{sur la page du dépôt, un dossier \texttt{.github}~; dedans, \texttt{workflows}, avec \texttt{enregistrer.yml} et \texttt{journal.yml}.}
@@ -125,7 +125,7 @@ Recommencez avec le second fichier~: nom \texttt{.github/workflows/journal.yml},
 \voir{en haut, un encadré qui commence par \champ{Your site is live at}, suivi de l'adresse \fichier{https://VOTRE-COMPTE.github.io/VOTRE-DEPOT/}, et un bouton \bouton{Visit site}.}
 
 \section{Étape 8 — Autoriser les tâches automatiques à écrire}
-La collecte horaire et le journal de la nuit déposent des fichiers dans le dépôt. Il faut le leur permettre.
+La collecte horaire et le journal d'exécution déposent des fichiers dans le dépôt. Il faut le leur permettre.
 \begin{enumerate}
 \item Toujours dans \bouton{Settings}, colonne de gauche, cliquez sur \bouton{Actions}, puis sur \bouton{General}.
 \item Descendez tout en bas, jusqu'à \champ{Workflow permissions}.
@@ -142,7 +142,7 @@ La collecte horaire et le journal de la nuit déposent des fichiers dans le dép
 \item À droite, cliquez sur \bouton{Run workflow}, puis sur le bouton vert \bouton{Run workflow} qui apparaît.
 \item Une ligne apparaît avec un rond jaune qui tourne. Attendez qu'il devienne une coche verte (quelques minutes~: la collecte rattrape les heures des trois derniers jours que les services publics couvrent encore).
 \end{enumerate}
-\voir{une coche verte. Dans l'onglet \bouton{Code}, le dossier \texttt{donnees} s'est rempli~; et dans le menu des branches (\bouton{main}), une seconde branche \texttt{archive} est apparue.}
+\voir{une coche verte. Dans l'onglet \bouton{Code}, un dossier \texttt{donnees} est apparu~; et dans le menu des branches (\bouton{main}), une seconde branche \texttt{archive} est apparue.}
 \attention{une croix rouge signifie un échec. Cliquez sur la ligne, puis sur l'étape marquée d'une croix pour lire le message. Le plus souvent, l'étape~8 a été oubliée~: faites-la, puis relancez.}
 
 \section{Étape 10 — Regarder le logiciel}
@@ -155,12 +155,12 @@ La collecte horaire et le journal de la nuit déposent des fichiers dans le dép
 \attention{pendant les deux premiers jours, le logiciel n'a pas encore de données d'avant-hier~: il joue les heures déjà collectées de la veille ou du jour même. C'est prévu.}
 
 \section{Étape facultative — Faire partir la dérive du jour de la publication}
-La dérive part d'une date inscrite dans la page (le 5~décembre 2026 à midi). Pour la faire partir du jour de votre publication~:
+La dérive part d'une date inscrite dans la page (le 7~décembre 2026 à midi, heure de Paris). Pour la faire partir du jour de votre publication~:
 \begin{enumerate}
 \item Sur la page du dépôt, onglet \bouton{Code}, cliquez sur le fichier \texttt{index.html}.
 \item Cliquez sur l'icône en forme de crayon (\bouton{Edit this file}), en haut à droite du fichier.
 \item Cliquez dans le texte, appuyez sur Ctrl+F (Cmd+F sur Mac) et cherchez \texttt{const ORIGINE}.
-\item Sur cette ligne, remplacez la date \texttt{2026-12-05T11:00:00Z} par la vôtre, au même format. L'heure est en temps universel~: une heure de moins que Paris en hiver, deux de moins en été. Ne touchez à rien d'autre.
+\item Sur cette ligne, remplacez la date \texttt{2026-12-07T11:00:00Z} par la vôtre, au même format. L'heure est en temps universel~: une heure de moins que Paris en hiver, deux de moins en été. Ne touchez à rien d'autre.
 \item Cliquez sur le bouton vert \bouton{Commit changes\ldots}, puis de nouveau sur \bouton{Commit changes}.
 \end{enumerate}
 La page publique se met à jour en quelques minutes.
@@ -168,7 +168,7 @@ La page publique se met à jour en quelques minutes.
 \section{Ce qui se passe ensuite, tout seul}
 \begin{itemize}
 \item \textbf{Chaque heure} (à la septième minute, heure universelle), la collecte dépose les données de l'heure écoulée, et la page se republie.
-\item \textbf{Chaque nuit}, entre minuit et trois heures à Paris, le journal d'exécution paraît dans \texttt{pieces/}, et le paquet de \texttt{doc} est refait.
+\item \textbf{Chaque jour}, peu après minuit à Paris, le journal d'exécution paraît dans \texttt{pieces/}, et le paquet de \texttt{doc} est refait.
 \item \textbf{Vous n'avez rien à faire.} Pour vérifier, onglet \bouton{Actions}~: les coches vertes s'accumulent.
 \end{itemize}
 
@@ -188,7 +188,7 @@ La rubrique Pages demande une formule payante & Le dépôt est privé~: rendez-l
 L'onglet \bouton{Actions} ne montre aucune tâche & Les deux fichiers de l'étape~6 sont mal nommés ou mal placés~: ils doivent être dans \texttt{.github/workflows/}. \\
 Une croix rouge dans \bouton{Actions} & Refaites l'étape~8, puis relancez la tâche (étape~9). \\
 La musique ne démarre pas & Cliquez une fois sur l'image (le navigateur exige un geste) et vérifiez que le son de l'ordinateur est allumé. \\
-Les tâches se sont arrêtées après deux mois & Onglet \bouton{Actions}, cliquez sur la tâche, puis sur \bouton{Enable workflow}. Le journal de la nuit les réactive normalement tout seul. \\
+Les tâches se sont arrêtées après deux mois & Onglet \bouton{Actions}, cliquez sur la tâche, puis sur \bouton{Enable workflow}. Le journal d'exécution les réactive normalement tout seul. \\
 \bottomrule
 \end{longtable}}
 

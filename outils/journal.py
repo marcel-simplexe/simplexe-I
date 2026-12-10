@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""journal.py : compose chaque nuit l'édition datée de la pièce III (Journal d'exécution) de Simplexe I, la note de
+"""journal.py : compose chaque jour l'édition datée de la pièce III (Journal d'exécution) de Simplexe I, la note de
 fabrication qui tient la liste des éditions, et le paquet des pièces écrites que télécharge le lien de la page. Écrit par Claude (Anthropic) pour Marcel Simplexe.
 
 Usage : python3 journal.py --archive DOSSIER --pieces DOSSIER --depot URL_BLOB_ARCHIVE [--date AAAA-MM-JJ] [--minuit] [--forcer]
        python3 journal.py --pieces DOSSIER --initial      (note et paquet, avant la première édition)
+  --intervention TEXTE : l'édition est composée hors de la tâche automatique et déposée à la main ; TEXTE (LaTeX) est
+             consigné dans editions/editions.json et cité dans la note de fabrication, à chaque recomposition.
   --minuit : ne compose que s'il est entre 0 h et 3 h à Paris (le planificateur lance deux fois, en UTC, pour
              couvrir l'heure d'été et l'heure d'hiver) ;
   --date   : date de l'édition (par défaut, aujourd'hui à Paris) ; l'édition couvre l'archive jusqu'à la fin de la veille.
@@ -20,8 +22,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-VERSION = "1.1.0"
-# Versions : 1.0.0 ; 1.1.0 : sources et méthode tiennent compte du retard de 48 h, note de fabrication complétée (origine, musique, collecte).
+VERSION = "1.3.0"
+# Versions : 1.0.0 ; 1.1.0 : sources et méthode tiennent compte du retard de 48 h, note de fabrication complétée (origine, musique, collecte) ; 1.2.0 : paraît dès la première occasion après minuit à Paris, sans fenêtre de nuit ; 1.3.0 : --intervention consigne dans le registre et dans la note une édition composée hors de la tâche et déposée à la main.
 PARIS = ZoneInfo("Europe/Paris")
 OEUVRE = "Simplexe I"
 PREFIXE = "simplexe-i"
@@ -233,11 +235,18 @@ Pendant les heures qui ont donné ces graines, la Wikipédia en français a reç
 
 
 # ------------------------------------------------------------------ la note de fabrication
+ASTERISQUE = r"\,*"
+
+
 def note(editions, pieces):
-    lignes = "\n".join(f"{jour_long(date.fromisoformat(e['date']))} & du {jour_long(date.fromisoformat(e['de']))} au {jour_long(date.fromisoformat(e['a']))} & {e['heures']} \\\\" for e in editions)
+    interventions = [e for e in editions if e.get("intervention")]
+    execution = (r"Une fois lancé, le logiciel a tourné seul. Son créateur n'est intervenu que dans les cas consignés ici~:" + "\n\\begin{itemize}\n"
+                 + "\n".join(f"\\item {e['intervention']}" for e in interventions) + "\n\\end{itemize}\n"
+                 if interventions else "Une fois lancé, le logiciel a tourné seul, sans intervention de son créateur. ")
+    lignes = "\n".join(f"{jour_long(date.fromisoformat(e['date']))}{ASTERISQUE if e.get('intervention') else ''} & du {jour_long(date.fromisoformat(e['de']))} au {jour_long(date.fromisoformat(e['a']))} & {e['heures']} \\\\" for e in editions)
     return (ENTETE % {"oeuvre": OEUVRE, "numero": "", "titre": "Note de fabrication", "depot": ""}) + r"""\section{Conception et production}
 \subsection{La conception}
-La doctrine, les concepts et les spécifications fonctionnelles et techniques sont du ressort du créateur de logiciels. Ils comprennent le procédé simplexe et la courbe de Peano qu'il traite, la carte encyclopédique où chaque article a sa place sur la courbe, le vent solaire perçu du Berry comme climat de l'image, la graine tirée chaque heure de l'article le plus modifié, l'épreuve de l'heure, prise parmi les mille épreuves du procédé tirées le 2~décembre 2026, et la mémoire de l'heure faite de leur vocabulaire de formes, l'image d'origine faite de cent tirages sur la courbe et les solides de Platon, d'où part la dérive, la musique de fond composée à partir des airs de Fadette et des mêmes flux que l'image, et la tenue d'un journal d'exécution paru chaque nuit.
+La doctrine, les concepts et les spécifications fonctionnelles et techniques sont du ressort du créateur de logiciels. Ils comprennent le procédé simplexe et la courbe de Peano qu'il traite, la carte encyclopédique où chaque article a sa place sur la courbe, le vent solaire perçu du Berry comme climat de l'image, la graine tirée chaque heure de l'article le plus modifié, l'épreuve de l'heure, prise parmi les mille épreuves du procédé tirées le 2~décembre 2026, et la mémoire de l'heure faite de leur vocabulaire de formes, l'image d'origine faite de cent tirages sur la courbe et les solides de Platon, d'où part la dérive, la musique de fond composée à partir des airs de Fadette et des mêmes flux que l'image, et la tenue d'un journal d'exécution paru chaque jour.
 
 \subsection{L'écriture du logiciel}
 Le code a été écrit par Claude (Anthropic), en conversation, à partir de ces spécifications, puis déposé par le créateur de logiciels, qui ne l'a pas écrit. Il comprend la page (\fichier{index.html}) et les mille épreuves réduites qu'elle convoque (\fichier{epreuves/}), le tirage et la fusion des cent tirages de l'origine (\fichier{outils/tirer_origine.py}, \fichier{outils/procede_composite.py}, \fichier{outils/fondre_origine.py}), le corpus musical tiré des fichiers MIDI de Fadette (\fichier{outils/corpus.py}), la collecte horaire des données jouées par la page (\fichier{outils/collecter.py}), l'enregistreur horaire (\fichier{outils/enregistrer.py}), le calcul des graines et des nuits (\fichier{outils/simplexe.py}), le compositeur du journal (\fichier{outils/journal.py}) et les deux planifications de GitHub Actions.
@@ -246,10 +255,10 @@ Le code a été écrit par Claude (Anthropic), en conversation, à partir de ces
 Le processus de conception peut avoir bénéficié de l'épreuve de la production, éprouvée sur un marbre algorithmique et génératif.
 
 \subsection{L'exécution}
-Une fois lancé, le logiciel a tourné seul, sans intervention de son créateur. La page s'exécute dans le navigateur de chaque visiteur~; l'enregistreur écrit chaque heure une ligne dans l'archive du dépôt~; le compositeur fait paraître chaque nuit une édition du journal d'exécution.
+""" + execution + r"""La page s'exécute dans le navigateur de chaque visiteur~; l'enregistreur écrit chaque heure une ligne dans l'archive du dépôt~; le compositeur fait paraître chaque jour une édition du journal d'exécution.
 
 \section{Production des textes et documentation}
-""" + texte_pieces(pieces) + r"""La pièce III, journal d'exécution, est composée chaque nuit, à minuit heure de Paris, par le compositeur, à partir de l'archive du dépôt, sans intervention humaine. Chaque édition prolonge la précédente sans en réécrire les faits~; les éditions antérieures restent dans le dossier \fichier{pieces/editions}. """ + (r"""Elles sont parues aux dates suivantes et couvrent les périodes suivantes (jours de Paris).
+""" + texte_pieces(pieces) + r"""La pièce III, journal d'exécution, est composée chaque jour, dès la première occasion après minuit heure de Paris, par le compositeur, à partir de l'archive du dépôt, sans intervention humaine""" + (r", sauf pour les éditions marquées d'un astérisque" if interventions else "") + r""". Chaque édition prolonge la précédente sans en réécrire les faits~; les éditions antérieures restent dans le dossier \fichier{pieces/editions}. """ + (r"""Elles sont parues aux dates suivantes et couvrent les périodes suivantes (jours de Paris).
 
 {\footnotesize
 \begin{longtable}{@{}L{3.4cm}L{7.0cm}C{1.6cm}@{}}
@@ -259,7 +268,8 @@ Une fois lancé, le logiciel a tourné seul, sans intervention de son créateur.
 \endhead
 """ + lignes + r"""
 \bottomrule
-\end{longtable}}""" if editions else "Aucune édition n'a encore paru.\n") + r"""
+\end{longtable}}""" + (r"""
+{\footnotesize * Édition composée hors de la tâche automatique et déposée à la main par le créateur de logiciels (voir \emph{L'exécution}).\par}""" if interventions else "") if editions else "Aucune édition n'a encore paru.\n") + r"""
 \end{document}
 """
 
@@ -306,6 +316,7 @@ def main():
     ap.add_argument("--archive"); ap.add_argument("--pieces", required=True); ap.add_argument("--depot", default="")
     ap.add_argument("--initial", action="store_true")
     ap.add_argument("--date"); ap.add_argument("--minuit", action="store_true"); ap.add_argument("--forcer", action="store_true")
+    ap.add_argument("--intervention", default="")
     a = ap.parse_args()
     if a.initial:
         pieces = Path(a.pieces); travail = pieces / ".travail"
@@ -331,7 +342,8 @@ def main():
     registre = json.loads(registre_f.read_text(encoding="utf-8")) if registre_f.exists() else []
     registre = [e for e in registre if e["date"] != edition.isoformat()]
     registre.append({"date": edition.isoformat(), "de": jour_paris(lignes[0]).isoformat(), "a": jour_paris(lignes[-1]).isoformat(),
-                     "heures": len(lignes), "compositeur": f"journal.py {VERSION}"})
+                     "heures": len(lignes), "compositeur": f"journal.py {VERSION}",
+                     **({"intervention": a.intervention} if a.intervention else {})})
     registre.sort(key=lambda e: e["date"])
 
     travail = pieces / ".travail"

@@ -1,0 +1,51 @@
+\documentclass{simplexe-piece}
+\oeuvre{Simplexe I}{}
+\piece{III}{Journal d'exécution}
+\depotpreuves{https://github.com/marcel-simplexe/simplexe-i/blob/archive/}
+\begin{document}
+\pagedetitre
+\section{Sources et méthode}
+Ce journal est composé à partir de l'archive que le dépôt tient heure par heure, dans la branche «~archive~» : un fichier par jour, une ligne par heure de tirage. Chaque ligne est écrite par l'enregistreur \fichier{outils/enregistrer.py}, lancé chaque heure par GitHub Actions. Elle donne l'article de la Wikipédia en français le plus modifié pendant l'heure ronde précédente, le nombre de modifications d'articles de cette heure, les classes de l'indice Kp pendant l'heure, la graine, la nuit et l'épreuve du tirage qui en découlent, et un résumé du vent solaire mesuré au point L1. Depuis la version 1.7.0 de la page, ces données sont celles de quarante-huit heures plus tôt, telles que la page les a jouées~: une ligne porte en clair l'intervalle de l'historique employé et le fichier de \fichier{donnees/} d'où il vient~; les heures et les jours cités ci-dessous sont ceux des tirages. Les journaux d'exécution de GitHub Actions s'effacent au bout de 90 jours~; seuls les fichiers de l'archive font preuve ici.
+
+Une affirmation suivie de \emph{établi} se lit dans un fichier de l'archive, donné en lien. Une affirmation suivie de \emph{déduit} est inférée du code de la page (\fichier{index.html}) ou de l'enregistreur et des données de l'archive. Les graines et les nuits de l'archive sont calculées par \fichier{outils/simplexe.py} avec les mêmes formules que la page\deduit. Les chiffres de ce journal sont calculés par \fichier{outils/journal.py} à partir de l'archive, jamais comptés à la main. Les heures sont données en temps universel (UTC)~; le jour est celui de Paris, comme dans la clé des graines.
+\section{Vue d'ensemble}
+L'archive commence avec l'heure de tirage ouverte le 6 décembre 2026 à 13:02 et s'arrête avec celle ouverte le 9 décembre 2026 à 22:02, soit 4 jours\etabli. Elle compte 82 heures de tirage enregistrées et 82 tirages\etabli~; aucune heure ne manque entre la première et la dernière\etabli.
+
+Pendant les heures qui ont donné ces graines, la Wikipédia en français a reçu 82\,020 modifications d'articles\etabli. Les tirages ont convoqué 79 des mille épreuves\etabli. 73 articles différents ont été en tête d'une heure\etabli. Les nuits tirées se répartissent ainsi~: «~le moine des étangs~»~: 16, «~les morts qui reviennent~»~: 14, «~les laveuses de nuit~»~: 14, «~les fades~»~: 13, «~la Grand'Bête~»~: 11, «~le meneu' de loups~»~: 7, «~les flambettes~»~: 7\etabli.
+L'indice Kp est resté entre 0 et 2\etabli. La vitesse du vent solaire mesurée en L1 a varié de 398 à 609~km/s (maximums horaires)\etabli, et la composante Bz est descendue jusqu'à −7,1~nT\etabli. La page a montré chaque tirage, dans la nuit qui lui revient, à quiconque l'ouvrait pendant l'heure~; à un même instant, tous les visiteurs ont vu la même image, déformée par le vent du moment\deduit.
+\section{Chronologie}
+Jour par jour (jour de Paris), d'après l'archive\etabli.
+
+{\footnotesize
+\begin{longtable}{@{}L{2.6cm}C{1.1cm}C{1.8cm}C{1.2cm}C{1.1cm}C{1.6cm}C{1.4cm}@{}}
+\toprule
+Jour & Heures & Modifications & Tirages & Kp max & Vent max (km/s) & Bz min (nT) \\
+\midrule
+\endhead
+\preuve{2026/2026-12-06.jsonl}{6 décembre 2026} & 10 & 12\,430 & 10 & — & — & — \\
+\preuve{2026/2026-12-07.jsonl}{7 décembre 2026} & 24 & 22\,934 & 24 & — & 489 & −6,2 \\
+\preuve{2026/2026-12-08.jsonl}{8 décembre 2026} & 24 & 23\,534 & 24 & 1 & 512 & −7,1 \\
+\preuve{2026/2026-12-09.jsonl}{9 décembre 2026} & 24 & 23\,122 & 24 & 2 & 609 & −6,6 \\
+\bottomrule
+\end{longtable}}
+Modifications~: modifications d'articles de la Wikipédia en français pendant les heures qui ont donné les graines. Vent max~: plus grand des maximums horaires. Un tiret signale une donnée absente de l'archive.
+\section{Événements remarquables}
+\begin{itemize}
+\item Premier tirage enregistré~: le 6 décembre 2026 à 13:02, graine 91202, nuit «~les morts qui reviennent~», épreuve 203, article de tête «~Accident nucléaire de Fukushima~»\etabli~; \preuve{2026/2026-12-06.jsonl}{2026/2026-12-06.jsonl}.
+\item Indice Kp le plus élevé~: 2, pendant l'heure ouverte le 9 décembre 2026 à 03:02\etabli~; \preuve{2026/2026-12-09.jsonl}{2026/2026-12-09.jsonl}.
+\item Vent le plus rapide~: 609~km/s, le 9 décembre 2026 entre 15:02 et 16:02\etabli~; \preuve{2026/2026-12-09.jsonl}{2026/2026-12-09.jsonl}.
+\item Bz le plus bas~: −7,1~nT, le 8 décembre 2026 entre 13:02 et 14:02\etabli. Le code de la page écarte d'autant plus les neuf blocs de la figure que Bz est bas\deduit~; \preuve{2026/2026-12-08.jsonl}{2026/2026-12-08.jsonl}.
+\item Article le plus souvent en tête~: «~Julie Perreault~», pour 5 heures\etabli.
+\item Heure la plus modifiée~: 1\,792 modifications d'articles entre 17:00 et 18:00 le 5 décembre 2026, en tête «~Moshe Rosenthal~» (17 modifications)\etabli~; \preuve{2026/2026-12-07.jsonl}{2026/2026-12-07.jsonl}.
+\end{itemize}
+\section{Limites}
+\begin{itemize}
+\item L'archive ne dit rien des visiteurs~: ni leur nombre, ni ce qu'ils ont vu. Que la page ait montré ces tirages se déduit de son code\deduit.
+\item Chaque tirage commence deux minutes après l'heure ronde (UTC) et se fond dans le précédent pendant trois minutes, une fois l'historique de Wikipédia lu~: l'instant exact du passage peut différer de quelques secondes d'une page à l'autre\deduit.
+\item Les événements du flux de Wikipédia (grains, éclats, flambettes, secousses) et les déformations continues ne sont pas archivés~; seul en reste le décompte horaire des modifications de la Wikipédia en français\etabli.
+\item aucune heure de tirage ne manque à l'archive~: le planificateur de GitHub Actions peut retarder ou omettre un lancement, et l'enregistreur ne rattrape que les 72 dernières heures\deduit.
+\item 27 heures sans résumé du vent et 58 sans indice Kp\etabli~: la NOAA ne garde qu'une journée de mesures minute par minute.
+\item Les valeurs sont celles lues au moment de l'enregistrement~; une révision ultérieure des données de la NOAA ou de l'historique de Wikipédia n'y figure pas\deduit.
+\item Dans cette composition, les caractères hors de l'alphabet latin sont remplacés par un point médian~; l'archive garde les titres exacts\etabli.
+\end{itemize}
+\end{document}

@@ -28,11 +28,11 @@ airs de Fadette et des mêmes flux que l'image ; un second clic la retire.
 | `outils/peano_points.py` | le calcul du contour de la courbe inscrit dans la page |
 | `pieces/fonts/` | EB Garamond (latin et latin étendu), licence OFL |
 | `pieces/simplexe-i-II-technique.pdf` | pièce II, établie à partir du code de la version 1.9.2 (source dans `pieces/sources/`) |
-| `pieces/simplexe-i-note-de-fabrication.pdf` | note de fabrication (recomposée chaque nuit) |
+| `pieces/simplexe-i-note-de-fabrication.pdf` | note de fabrication (recomposée chaque jour) |
 | `pieces/simplexe-i-installation.pdf` | le mode opératoire d'installation par le seul site de GitHub, pas à pas (source dans `pieces/sources/`) |
 | `pieces/simplexe-i-pieces-ecrites.zip` | le paquet téléchargé par le lien de la page |
 | `.github/workflows/enregistrer.yml` | chaque heure, à hh:07 UTC : collecte (branche `main`), puis enregistrement (branche `archive`) |
-| `.github/workflows/journal.yml` | chaque nuit, à minuit heure de Paris |
+| `.github/workflows/journal.yml` | chaque jour, dès la première occasion après minuit à Paris |
 
 ## Quarante-huit heures de retard
 
@@ -52,7 +52,7 @@ l'appareil fait glisser les brumes l'une contre l'autre (sur iPhone, après le p
 
 ## L'origine et le départ
 
-La dérive part de l'image d'origine à l'instant `ORIGINE` de la page (le 5 décembre 2026 à midi, heure de Paris). À cet
+La dérive part de l'image d'origine à l'instant `ORIGINE` de la page (le 7 décembre 2026 à midi, heure de Paris). À cet
 instant, l'image est exactement la fusion des cent tirages ; ensuite les tirages de l'heure montent par-dessus (63 %
 du chemin en un jour, 95 % en trois), l'origine pâlit et ses neuf morceaux se disloquent. Passé ce départ, l'âge
 prolonge la dérive sans borne fixe, de plus en plus lentement (une semaine, un mois, six mois) : figure plus disloquée,
@@ -80,7 +80,8 @@ en cours en fichier MIDI.
   classes de Kp, graines, nuits, résumé du vent. Il rattrape jusqu'à 72 heures manquées, jamais avant le premier
   enregistrement, et ne réécrit jamais une ligne. L'archive vit dans une branche à part pour ne pas relancer la
   publication de la page à chaque heure.
-- **Chaque nuit**, entre 0 h et 3 h à Paris, le compositeur fait paraître l'édition datée de la pièce III
+- **Chaque jour**, dès la première occasion après minuit à Paris (à la fin d'une collecte, ou par la
+  planification de secours toutes les deux heures), le compositeur fait paraître l'édition datée de la pièce III
   (`pieces/editions/`), remplace la dernière édition et la note sous leur nom stable, et refait le paquet. Une édition
   parue n'est jamais recomposée. Il réactive aussi les deux planifications, que GitHub désactive dans un dépôt public
   après 60 jours sans activité.
