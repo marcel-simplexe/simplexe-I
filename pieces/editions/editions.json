@@ -6,5 +6,12 @@
   "heures": 82,
   "compositeur": "journal.py 1.3.0",
   "intervention": "Le 10~décembre 2026, aucune édition du journal n'avait encore paru~: les lancements de la tâche avaient été retardés ou sautés par GitHub, ou n'avaient pas abouti, et sa fenêtre de nuit ne permettait aucun rattrapage. L'édition du 10~décembre, la première, a été composée par le compositeur hors de la tâche automatique, à partir de la même archive, puis déposée dans le dépôt par le créateur de logiciels. Son contenu ne dépend que de l'archive~: rien n'y a été retouché. La tâche a ensuite été corrigée pour faire paraître chaque édition à la première occasion après minuit à Paris."
+ },
+ {
+  "date": "2026-12-11",
+  "de": "2026-12-06",
+  "a": "2026-12-10",
+  "heures": 106,
+  "compositeur": "journal.py 1.3.0"
  }
 ]
