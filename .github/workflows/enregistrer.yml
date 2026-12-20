@@ -3,6 +3,11 @@
 # l'heure UTC achevée : vent en L1 daté de son arrivée, Kp, modifications de fr.wikipedia. La page les joue avec
 # quarante-huit heures de retard et ne se connecte à rien d'autre. 2. enregistrer.py ajoute à l'archive (branche
 # « archive ») la ligne de l'heure de tirage achevée, lue dans donnees/ comme la page la lit. Rien n'est réécrit.
+# La collecte avance aussi l'état du monde (monde/ : ère, charge, strates, registre des effondrements, justificatifs,
+# livre de la charge). Si l'état du monde ne peut pas être repris sans risque, la collecte s'arrête sans rien écrire
+# (diagnostic dans le résumé de la tâche) : rien n'est publié, mais l'enregistreur tourne quand même. L'archive de la
+# réédition commence à l'origine ; la branche « archive » de la première dérive doit avoir été renommée
+# « archive-premiere-derive » (l'enregistreur refuse d'écrire dans l'archive d'une autre dérive).
 name: Enregistrer l'heure
 
 on:
@@ -28,6 +33,7 @@ jobs:
           fetch-depth: 30
 
       - name: Collecter
+        id: collecte
         run: python3 depot/outils/collecter.py depot --depuis-heures 72
 
       - name: Publier les données
@@ -35,25 +41,32 @@ jobs:
         run: |
           git config user.name "Marcel Simplexe"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add donnees
+          git add donnees monde
           if git diff --cached --quiet; then echo "aucune heure nouvelle"; exit 0; fi
           git commit -q -m "Données : $(date -u +'%Y-%m-%d %H:%M') UTC"
           for i in 1 2 3 4 5; do git push && exit 0; sleep $((i * 10)); git fetch --depth=30 origin main && git rebase origin/main; done
           exit 1
 
       - name: Ouvrir la branche d'archive
+        if: ${{ !cancelled() }}
         working-directory: depot
         run: |
-          if git fetch --depth=1 origin archive; then
+          # la branche n'est créée que si elle n'existe vraiment pas (et non sur une simple erreur de réseau)
+          if git ls-remote --exit-code --heads origin archive > /dev/null; then
+            git fetch --depth=1 origin archive
             git worktree add -B archive ../archive FETCH_HEAD
-          else
+          elif [ $? -eq 2 ]; then
             git worktree add --orphan -b archive ../archive
+          else
+            echo "branche d'archive injoignable"; exit 1
           fi
 
       - name: Enregistrer
+        if: ${{ !cancelled() }}
         run: python3 depot/outils/enregistrer.py archive --depot depot --depuis-heures 72
 
       - name: Déposer dans l'archive
+        if: ${{ !cancelled() && hashFiles('archive/derive.json') != '' }}
         working-directory: archive
         run: |
           git config user.name "Marcel Simplexe"
