@@ -1,8 +1,8 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{simplexe-piece}[2026/11/18 Pieces ecrites de Marcel Simplexe]
+\ProvidesClass{simplexe-piece}[2026/11/18 Pieces ecrites, non signees]
 \LoadClass[10pt,a4paper]{article}
 
-\def\simplexe@auteur{Marcel Simplexe}
+\def\simplexe@auteur{}   % les pièces ne sont pas signées : ni nom en page de titre, ni auteur dans les métadonnées
 \def\simplexe@oeuvre{}
 \def\simplexe@soustitre{}
 \def\simplexe@numero{}
@@ -80,8 +80,10 @@
 \newcommand{\pagedetitre}{%
   \thispagestyle{plain}%
   \begin{center}
-    {\footnotesize\espace{\MakeUppercase{\simplexe@auteur}}}\par
-    \vspace{1.6\baselineskip}
+    \ifx\simplexe@auteur\@empty\else
+      {\footnotesize\espace{\MakeUppercase{\simplexe@auteur}}}\par
+      \vspace{1.6\baselineskip}
+    \fi
     {\Large\simplexe@oeuvre}\par
     \ifx\simplexe@soustitre\@empty\else
       \vspace{0.2\baselineskip}{\itshape\simplexe@soustitre}\par

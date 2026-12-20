@@ -39,10 +39,15 @@ body.repos{cursor:none}
 #origineCorps{position:absolute;inset:0;will-change:opacity,transform}
 #origineCorps .plein{position:absolute;inset:0;width:100%;height:100%}
 #derive{position:absolute;inset:0;will-change:opacity}
-#evenements{position:absolute;inset:0;pointer-events:none;z-index:2}
-#evRot{position:absolute;inset:0;will-change:transform}
+/* les strates, au bas de l'image ; le poids, une nuit plus lourde qui descend du haut */
+#strates{position:absolute;pointer-events:none;filter:blur(.5px)}
+#poids{position:absolute;inset:-60% -60% 20% -60%;pointer-events:none;opacity:0;background:linear-gradient(to bottom,var(--nuit) 0%,var(--nuit) 30%,transparent 80%)}
+body.rendu #signe,body.rendu #strates,body.rendu #poids{display:none}
+body.rendu,body.rendu *{transition:none!important;animation:none!important}
+.carre{transition:transform 1.8s cubic-bezier(.45,0,.2,1),opacity 2s ease}
+body.attente .carre{opacity:0}
 @keyframes secousse{0%{transform:none}12%{transform:translate(-6px,3px) rotate(-.7deg)}30%{transform:translate(5px,-3px) rotate(.5deg)}55%{transform:translate(-2px,1px) rotate(-.2deg)}100%{transform:none}}
-#monde.secoue .scene.vue,#monde.secoue #evenements{animation:secousse 1.2s ease-out}
+#monde.secoue .scene.vue{animation:secousse 1.2s ease-out}
 /* le seul mot */
 /* le titre, presque effacé, puis le seul lien ; en caractères du premier web : la police par défaut des navigateurs */
 #signe{position:fixed;right:clamp(14px,2.2vw,30px);bottom:clamp(10px,1.8vw,24px);z-index:5;font:15px/1 "Times New Roman",Times,serif;color:var(--encre);white-space:nowrap}
@@ -51,22 +56,41 @@ body.repos{cursor:none}
 #lien:hover,#lien:focus-visible{opacity:.9;outline:none}
 body.repos #lien{opacity:.12}
 body.repos #titre{opacity:.1}
-@media (prefers-reduced-motion:reduce){.scene,.pli{transition:none}#monde.secoue .scene.vue,#monde.secoue #evenements{animation:none}}
+@media (prefers-reduced-motion:reduce){.scene,.pli{transition:none}#monde.secoue .scene.vue{animation:none}}
 </style>
 </head>
 <body>
 <div id="monde" role="img" aria-label="Simplexe I, carte encyclopédique : la courbe de Peano et les solides de Platon selon le procédé simplexe, formés et déformés par les modifications de Wikipédia et le vent solaire d'il y a deux jours ; un clic donne la musique de fond">
-  <div class="carre" id="carre"><div id="origine" aria-hidden="true"><div id="origineCorps"></div></div><div id="derive"></div><div id="evenements" aria-hidden="true"><div id="evRot"></div></div></div>
+  <div class="carre" id="carre"><div id="origine" aria-hidden="true"><div id="origineCorps"></div></div><div id="derive"></div><canvas id="strates" aria-hidden="true"></canvas><div id="poids" aria-hidden="true"></div></div>
 </div>
 <div id="signe"><span id="titre">simplexe-I</span><a id="lien" href="pieces/simplexe-i-pieces-ecrites.zip" download="simplexe-i-pieces-ecrites.zip">doc</a></div>
 <script>
 {
 /* [AUDIT] BLOC 1 · LE LOGICIEL ENTIER
-   Procédé simplexe, données rejouées du dépôt (vent, Kp, Wikipédia, avec 48 h de retard), mémoire locale, origine, veillée
-   (musique de fond), page. Entrées non fiables : les fichiers de donnees/, le corpus musical et le stockage local (voir
-   [AUDIT:ENTREE]). Points à relire : lireIndex(), lireHeure(), heureJouee(), lireCorpus(), relireMemoire(). */
-const VERSION_APP = "1.9.2";
+   Procédé simplexe, données rejouées du dépôt (vent, Kp, Wikipédia, avec 48 h de retard), origine, effondrement, veillée
+   (musique de fond), page. Entrées non fiables : les fichiers de donnees/ et le corpus musical (voir [AUDIT:ENTREE]).
+   Depuis la version 2.0.1, la page ne garde rien d'une visite à l'autre : ni stockage local, ni cookie, ni autre
+   mémoire persistante ; tout se recompose à partir de l'heure et des fichiers du dépôt.
+   Points à relire : lireIndex(), lireHeure(), heureJouee(), lireEtat(), etatDepot(), lireCorpus(). */
+const VERSION_APP = "2.0.1";
 const NOM_APP = "Simplexe I";
+// =================================================================== l'horloge
+// L'heure du navigateur. Un seul mode technique, sans rien d'affiché : #rendu, par lequel GitHub fait rendre l'origine
+// d'une ère nouvelle (outils/rendre_origine.py) ; il ne montre que l'image, rejoue l'instant donné par #instant=…Z à
+// partir du dépôt, et, avec #fige, arrête l'horloge sur cet instant. Hors de #rendu, l'adresse ne change rien.
+const HORLOGE = (() => {
+  const q = new URLSearchParams(location.hash.slice(1)), rendu = q.has("rendu"), i = rendu ? Date.parse(q.get("instant") || "") : NaN;
+  const reel = Date.now(), base = Number.isFinite(i) ? i : reel, fige = Number.isFinite(i) && q.has("fige");
+  return {rendu, fige, maintenant: fige ? () => base : () => base + (Date.now() - reel)};
+})();
+const maintenant = HORLOGE.maintenant;
+// Le rendu de l'origine d'une ère (outils/rendre_origine.py) : avec #rendu seulement, la page tient le relevé de ce qui
+// est prêt et des erreurs, que le programme lit avant de photographier (window.__simplexeRendu). Rien n'est affiché.
+const RENDU = {origineVue: 0, erreurs: []};
+if (HORLOGE.rendu) {
+  addEventListener("error", e => RENDU.erreurs.push(String(e.message || e.type).slice(0, 300)));
+  addEventListener("unhandledrejection", e => RENDU.erreurs.push(("promesse : " + String(e.reason && e.reason.message || e.reason)).slice(0, 300)));
+}
 // =================================================================== la forme
 const N = 1024, ECLATS = 700, H = 0.8660;
 const BERRY = {nom: "Nohant", lat: 46.625, lon: 1.977};
@@ -381,7 +405,7 @@ function soleil(date, lat, lon){
 const RETARD = 48 * 3600000;
 const HEURE_MS = 3600000;
 const nombre = x => (typeof x === "number" && Number.isFinite(x)) ? x : null;
-const DONNEES = {index: null, heures: new Map()};
+const DONNEES = {index: null, heures: new Map(), echecs: new Set(), charge: null, recul: null};
 const cleUTC = ms => new Date(ms).toISOString().slice(0, 13);              // « 2026-12-03T14 »
 // [AUDIT:ENTREE] Index des heures présentes : liste de clés de forme fixe, bornée.
 async function lireIndex(){
@@ -391,6 +415,8 @@ async function lireIndex(){
     if (j && Array.isArray(j.heures)) DONNEES.index = new Set(j.heures.filter(h => typeof h === "string" && /^\d{4}-\d\d-\d\dT\d\d$/.test(h)).slice(-2000));
   } catch (e) {}
 }
+// L'index et les fichiers d'heure sont relus tant qu'ils manquent : une lecture manquée est retentée au bout d'une minute,
+// sans requête en double (une seule lecture en cours par fichier), et le présent se reconstitue dès leur retour.
 // l'heure de fichier qui tient lieu de l'heure rejouée Y (en ms) : elle-même, ou la même heure du jour le plus récent
 function heureJouee(Y){
   const k = cleUTC(Y);
@@ -406,7 +432,7 @@ async function lireHeure(cle){
   if (DONNEES.heures.has(cle)) return DONNEES.heures.get(cle);
   const promesse = (async () => {
     try {
-      const r = await fetch(`donnees/${cle.slice(0, 10)}/${cle.slice(11)}.json`); if (!r.ok) return null;
+      const r = await fetch(`donnees/${cle.slice(0, 10)}/${cle.slice(11)}.json`, DONNEES.echecs.has(cle) ? {cache: "no-cache"} : {}); if (!r.ok) return null;
       const j = await r.json(); if (!j || j.v !== 1) return null;
       const t0 = Date.parse(cle + ":00:00Z"), dans = x => nombre(x) !== null && x >= 0 && x < 3600;
       const titres = Array.isArray(j.titres) ? j.titres.slice(0, 60000).map(x => String(x).slice(0, 300)) : [];
@@ -417,30 +443,64 @@ async function lireHeure(cle){
         modifs: (Array.isArray(j.modifs) ? j.modifs : []).slice(0, 60000).filter(x => Array.isArray(x) && dans(x[0]) && Number.isInteger(x[1]) && Number.isInteger(x[2]) && x[2] >= 0 && x[2] < titres.length)
           .map(x => ({rcid: x[1], t: t0 + Math.round(x[0]*1000), titre: titres[x[2]], delta: Number.isInteger(x[3]) ? x[3] : 0, bot: (x[4] & 1) === 1, neuf: (x[4] & 2) === 2})),
         chef: Array.isArray(j.chef) && typeof j.chef[0] === "string" ? {titre: j.chef[0].slice(0, 300), n: Number.isInteger(j.chef[1]) ? j.chef[1] : 0} : {titre: "", n: 0},
+        etat: lireEtat(j.etat),
       };
     } catch (e) { return null; }
   })();
   DONNEES.heures.set(cle, promesse);
   const v = await promesse;
-  if (v === null) setTimeout(() => { if (DONNEES.heures.get(cle) === promesse) DONNEES.heures.delete(cle); }, 5 * 60000);   // réessayer plus tard
+  if (v === null) { DONNEES.echecs.add(cle); setTimeout(() => { if (DONNEES.heures.get(cle) === promesse) DONNEES.heures.delete(cle); }, 55000); }   // réessayer dans une minute
+  else DONNEES.echecs.delete(cle);
   return v;
 }
-// les heures autour de l'instant : deux heures avant (lissage, souffle, foyer), l'heure en cours, l'heure suivante
+// [AUDIT:ENTREE] L'état du monde écrit par la collecte (ère, charge, strates, chute) : nombres bornés, listes bornées.
+function lireEtat(e){
+  if (!e || typeof e !== "object") return null;
+  const ent = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, num = (x, a, b) => typeof x === "number" && Number.isFinite(x) && x >= a && x <= b;
+  const T = [Date.parse("2020-01-01"), Date.parse("2400-01-01")];
+  if (!ent(e.ere, 0, 10000) || !num(e.debut, ...T) || !num(e.charge0, 0, 50) || !num(e.charge1, 0, 50) || !ent(e.n, 0, 10000)) return null;
+  const strates = (Array.isArray(e.strates) ? e.strates : []).slice(0, 10000).filter(x => x && num(x.t, ...T) && num(x.e0, 0, .2))
+    .map(x => ({t: x.t, e0: x.e0, graine: ent(x.graine, 0, 99999) ? x.graine : null}));
+  const lireChute = c => c && typeof c === "object" && num(c.t, ...T) ? {t: c.t, kp: num(c.kp, 0, 9) ? c.kp : null, exige: num(c.exige, 0, 9) ? c.exige : null, charge: num(c.charge, 0, 50) ? c.charge : 1, graine: ent(c.graine, 0, 99999) ? c.graine : null} : null;
+  // « suite » : une chute commencée dans l'heure précédente, pas encore finie au début de celle-ci (l'état est alors
+  // celui d'avant la chute) ; elle se joue comme « chute », mais n'est pas un nouvel effondrement
+  return {ere: e.ere, debut: e.debut, charge0: e.charge0, charge1: e.charge1, n: e.n, strates, chute: lireChute(e.chute), suite: lireChute(e.suite)};
+}
+// les heures autour de l'instant : deux heures avant (lissage, souffle, foyer), l'heure en cours, l'heure suivante ;
+// elles sont lues ensemble, et rien n'est posé avant que toutes aient répondu (pas d'état intermédiaire)
 async function chargerDonnees(){
-  const maint = Date.now(), Y = Math.floor((maint - RETARD) / HEURE_MS) * HEURE_MS;
+  if (DONNEES.charge) return DONNEES.charge;               // une seule lecture à la fois
+  DONNEES.charge = (async () => {
+  if (!DONNEES.index) await lireIndex();
+  const maint = maintenant(), Y = Math.floor((maint - RETARD) / HEURE_MS) * HEURE_MS;
   const vent = [], kp = [], modifs = [];
-  for (let k = -2; k <= 1; k++) {
-    const h = heureJouee(Y + k*HEURE_MS); if (!h) continue;
-    const d = await lireHeure(h.cle); if (!d) continue;
+  const lus = await Promise.all([-2, -1, 0, 1].map(async k => { const h = heureJouee(Y + k*HEURE_MS); return h ? {h, d: await lireHeure(h.cle)} : null; }));
+  for (const x of lus) {
+    if (!x || !x.d) continue;
+    const {h, d} = x;
     for (const x of d.vent) vent.push({...x, t: x.t + h.decalage});
     for (const x of d.kp) kp.push({t: x.t + h.decalage, v: x.v});
     for (const x of d.modifs) modifs.push({...x, t: x.t + h.decalage});
+    // l'état n'est pas déplacé : une heure de remplacement ne rejoue ni une ère ni une chute qui ne sont pas les siennes
+    if (d.etat && h.decalage === RETARD) MONDE.parHeure.set(Date.parse(h.cle + ":00:00Z") + RETARD, d.etat);
+  }
+  // sans aucune mesure de vent dans ces heures, la dernière mesure des fichiers du dépôt, en remontant heure par heure
+  // jusqu'à 24 heures rejouées avant l'heure en cours (même règle pour tous : même index, mêmes fichiers)
+  DONNEES.recul = null;
+  if (!vent.some(x => x.t <= maint)) {
+    for (let k = -3; k >= -24 && !DONNEES.recul; k--) {
+      const h = heureJouee(Y + k*HEURE_MS); if (!h) continue;
+      const d = await lireHeure(h.cle); if (!d || !d.vent.length) continue;
+      const x = d.vent[d.vent.length - 1]; DONNEES.recul = {...x, t: x.t + h.decalage};
+    }
   }
   serie = vent.sort((a, b) => a.t - b.t);
   serieKp = kp.sort((a, b) => a.t - b.t);
   hist.items = modifs.sort((a, b) => a.t - b.t || a.rcid - b.rcid);
-  foyers.clear(); memoReglages.t = null;
+  foyers.clear(); memoReglages.t = null; MONDE.memo.t = null;     // les états lus changent l'état de l'instant, même à horloge arrêtée
   for (const k of [...DONNEES.heures.keys()]) if (Date.parse(k + ":00:00Z") < Y - 30*HEURE_MS) DONNEES.heures.delete(k);   // les fichiers de remplacement peuvent être anciens
+  })();
+  try { await DONNEES.charge; } finally { DONNEES.charge = null; }
 }
 
 // =================================================================== du vent aux réglages
@@ -470,7 +530,7 @@ function reglerVent(w, kp, maintenant){
 
 
 // =================================================================== l'écran : le carré de la figure, et la brume qui s'étend jusqu'aux bords
-const monde = document.getElementById("monde"), carre = document.getElementById("carre"), evG = document.getElementById("evRot");
+const monde = document.getElementById("monde"), carre = document.getElementById("carre");
 // =================================================================== le terminal : l'objet n'a pas de sens
 // L'image n'a ni haut ni bas. Sur un téléphone ou une tablette, elle reste tournée vers le monde quand on tourne
 // l'appareil : à chaque changement d'orientation de l'écran, le carré tourne d'autant en sens contraire, en 1,8 s,
@@ -597,7 +657,7 @@ function braisesNoeuds(r){
     if (!b.fixe && !immobile) {
       const an = im.animate([{transform: `rotate(${b.R}deg)`}, {transform: `translate(${(b.dx/w*100).toFixed(1)}%,${(b.dy/w*100).toFixed(1)}%) rotate(${b.R}deg)`}],
         {duration: b.duree * 1000, direction: "alternate", iterations: Infinity, easing: "ease-in-out"});
-      an.currentTime = Date.now() % (2 * b.duree * 1000);      // ancrée sur l'horloge : même position pour tous
+      an.currentTime = maintenant() % (2 * b.duree * 1000);      // ancrée sur l'horloge : même position pour tous
     }
     n.push(im);
   }
@@ -699,7 +759,7 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-// =================================================================== mémoire : un état commun, calculé ; et une mémoire locale
+// =================================================================== la graine commune : un état commun, calculé, sans mémoire locale
 // La graine d'une heure ne dépend plus de ce que cette page a vu : elle est calculée depuis l'historique public de
 // fr.wikipedia, si bien que tout visiteur, à tout moment, retrouve le même tirage.
 const DECALAGE = 2 * 60000;   // une heure de tirage commence à hh:02, quand l'heure écoulée est complète dans l'historique
@@ -715,27 +775,9 @@ async function chefDeLHeure(debut){
   return d.chef;
 }
 
-// Mémoire locale : propre à ce navigateur, sous une clé préfixée (sur GitHub Pages, tous les dépôts d'un même
-// compte partagent l'origine nom.github.io). Elle ne contient que l'état de l'image et des mesures publiques.
-const CLE_MEMOIRE = "marcel-simplexe/simplexe-i/etat-v2";
-// [AUDIT:ENTREE] État relu du stockage local : rien n'est copié tel quel, chaque champ est validé et borné (SEC-05).
-function relireMemoire(){
-  let o; try { o = JSON.parse(localStorage.getItem(CLE_MEMOIRE) || "null"); } catch (e) { return null; }
-  if (!o || typeof o !== "object" || o.v !== 1) return null;
-  const maint = Date.now(), num = (x, a, b) => typeof x === "number" && Number.isFinite(x) && x >= a && x <= b;
-  const numOuNul = x => x === null || num(x, -1e4, 1e4);
-  if (!num(o.t, maint - 7*864e5, maint + 6e4)) return null;
-  const m = {t: o.t, heure: typeof o.heure === "string" ? o.heure.slice(0, 40) : null, titre: typeof o.titre === "string" ? o.titre.slice(0, 300) : "",
-    kp: Number.isInteger(o.kp) && o.kp >= 0 && o.kp <= 9 ? o.kp : null, graine: Number.isInteger(o.graine) && o.graine >= 0 && o.graine < 100000 ? o.graine : null,
-    etat: {}, phase: num(o.phase, 0, 1e9) ? o.phase : 0, debit: num(o.debit, 0, 1e6) ? o.debit : null, vent: null};
-  const bornes = {rot: [-60, 20], brume: [0, 1], flammes: [0, 1], lx: [-1, 2], ly: [-1, 2], lf: [0, 2], fx: [-1, 2], fy: [-1, 2], ff: [0, 2], dis: [-1, 3]};
-  if (o.etat && typeof o.etat === "object") for (const k in bornes) if (Object.prototype.hasOwnProperty.call(o.etat, k) && num(o.etat[k], ...bornes[k])) m.etat[k] = o.etat[k];
-  const v = o.vent;
-  if (v && typeof v === "object" && num(v.t, maint - 864e5, maint + 6e4) && num(v.v, 100, 3000) && num(v.n, 0, 1000) && num(v.T, 0, 1e8) && numOuNul(v.bt) && numOuNul(v.by) && numOuNul(v.bz))
-    m.vent = {t: v.t, arrivee: num(v.arrivee, v.t, v.t + 864e5) ? v.arrivee : v.t, src: typeof v.src === "string" ? v.src.slice(0, 20) : "", v: v.v, n: v.n, T: v.T, bt: v.bt, by: v.by, bz: v.bz};
-  return m;
-}
-const memo = relireMemoire();
+// Depuis la version 2.0.1, la page ne garde rien d'une visite à l'autre (la mémoire locale des versions antérieures,
+// qui gardait le dernier tirage et le dernier vent, est retirée) : à l'ouverture, tout se recompose à partir de l'heure et
+// des fichiers du dépôt, comme pour un premier visiteur.
 
 // =================================================================== la dérive : une fonction du temps et des données publiques
 // À chaque instant, l'image ne dépend que de l'heure et de données publiques (historique de fr.wikipedia, mesures de la
@@ -767,10 +809,11 @@ function noyau(liste, t, W, champs){
   for (const k of champs) { r[k] = poids[k] ? acc[k] / poids[k] : null; if (poids[k]) vu = true; }
   return vu ? r : null;
 }
-// sans mesure dans la fenêtre (collecte rattrapée sans vent), le dernier vent connu tient lieu de mesure
+// sans mesure dans la fenêtre (collecte rattrapée sans vent), la dernière mesure des fichiers du dépôt tient lieu de
+// mesure : d'abord dans les heures chargées, puis en remontant jusqu'à 24 heures (chargerDonnees) ; à défaut, le vent calme
 function dernierVent(t){ let m = null; for (const x of serie) { if (x.t > t) break; m = x; } return m; }
-const ventGarde = () => memo && memo.vent ? memo.vent : null;
-function ventA(t){ return noyau(serie, t, 12*60000, ["v", "n", "T", "bt", "by", "bz"]) || dernierVent(t) || ventGarde(); }
+const ventRecul = t => DONNEES.recul && DONNEES.recul.t <= t ? DONNEES.recul : null;
+function ventA(t){ return noyau(serie, t, 12*60000, ["v", "n", "T", "bt", "by", "bz"]) || dernierVent(t) || ventRecul(t); }
 function kpA(t){ const r = noyau(serieKp, t, 30*60000, ["v"]); return r ? r.v : null; }
 // une image ne calcule les réglages qu'une fois, pour les deux scènes et l'origine (moins de calcul, moins de déchets)
 const memoReglages = {t: null, P: null, vt: null, v: null};
@@ -864,24 +907,113 @@ function deposer(sc, t, toutRefaire){
 // l'heure n'y sont pas encore. Ensuite la dérive s'en écarte, selon une fonction du temps seule, la même pour tous :
 // les tirages de l'heure montent par-dessus, l'origine pâlit sans jamais disparaître (elle garde 38 % de sa force),
 // et ses neuf morceaux se disloquent peu à peu, tout en respirant au rythme de l'horloge et du vent.
-const ORIGINE = Date.parse("2026-12-07T11:00:00Z");   // midi à Paris, le 7 décembre 2026
+const ORIGINE = Date.parse("2026-12-21T11:00:00Z");   // midi à Paris, le jour du lancement (la collecte la lit ici)
 const DEPART = 24 * 3600000;                           // constante de temps : 63 % du chemin en un jour, 95 % en trois
-const depart = t => 1 - Math.exp(-Math.max(0, t - ORIGINE) / DEPART);
-// L'âge : passé le départ, la dérive continue de s'éloigner, de plus en plus lentement et sans borne. Il vaut 0 à
-// l'origine, 0,2 au bout d'un jour, 0,6 d'une semaine, 1 d'un mois, 1,5 de six mois, 2 de deux ans et demi ; les effets
-// sont plafonnés à l'âge 2. Il pâlit encore l'origine, écarte ses morceaux, élargit la dislocation et le balancement de
-// la figure, l'empreinte des épreuves et les écarts de la musique.
-const age = t => Math.min(2, Math.log1p(Math.max(0, t - ORIGINE) / 86400000) / Math.log1p(30));
+
+// =================================================================== l'effondrement : deux horloges, une charge, des strates
+// L'âge du logiciel ne revient jamais en arrière : il porte ce qui s'accumule pour toujours (les strates, leur tassement,
+// la pesanteur résiduelle). L'âge de l'ère repart à zéro à chaque effondrement : il porte ce qui se refait à chaque ère
+// (le départ depuis l'origine de l'ère, la dislocation, la torsion, la montée de la brume).
+// La charge mesure la saturation du monde : elle monte avec l'âge de l'ère et l'activité de Wikipédia, et retombe à
+// zéro à chaque effondrement. Elle est calculée par la collecte, dans le dépôt, jamais ici : la page ne fait que lire
+// l'état de l'heure rejouée et l'avancer dans l'heure. Le Soleil choisit le moment : un orage dont le Kp atteint le Kp
+// exigé, qui baisse quand la charge monte.
+const REGLE = {
+  ageMinJ: 365,        // aucun effondrement avant un an d'âge du logiciel
+  L0J: 365,            // durée de référence de la première ère ; chaque suivante : lambda fois la précédente
+  lambda: 1.5,
+  S: 2,                // maturité à une charge de 1, saturation à 2
+  kpMax: 23/3, kpMin: 14/3, p: 3,     // Kp exigé : 8− à la maturité, 5− à la saturation et au-delà, courbe en p
+  chuteS: 240,         // la chute dure quatre minutes
+  repriseS: 120,       // puis la figure seule se fond dans l'origine nouvelle
+  gamma: .15,          // pesanteur résiduelle : 1 − (1 − gamma)^n après n effondrements
+  e0: [.02, .05],      // épaisseur d'une strate, en part du côté du carré, selon la charge à la chute
+  fmin: .3, tauAns: 3  // tassement : e0 × (fmin + (1 − fmin) / (1 + années / tau)), jamais sous 30 %
+};
+const kpExige = c => c < 1 ? Infinity : REGLE.kpMax - (REGLE.kpMax - REGLE.kpMin) * Math.pow(Math.min(1, (c - 1) / (REGLE.S - 1)), REGLE.p);
+const epaisseurStrate = c => REGLE.e0[0] + (REGLE.e0[1] - REGLE.e0[0]) * borne((c - 1) / (REGLE.S - 1), 0, 1);
+const tassement = ans => REGLE.fmin + (1 - REGLE.fmin) / (1 + Math.max(0, ans) / REGLE.tauAns);
+const MONDE = {parHeure: new Map(), memo: {t: null, s: null}};
+const ETAT0 = {ere: 0, debutVu: ORIGINE, charge: 0, n: 0, strates: [], chute: null, chuteFinie: null};
+// après une chute : l'ère suivante commence quand le monde est tombé
+function apresChute(s, c){
+  return {ere: s.ere + 1, debutVu: c.tv + REGLE.chuteS * 1000, charge: 0, n: s.n + 1,
+    strates: [...s.strates, {tv: c.tv, e0: epaisseurStrate(c.charge), graine: c.graine ?? null}], chute: null, chuteFinie: c};
+}
+// L'état inconnu : aucun état de l'histoire n'a encore pu être lu dans le dépôt. La page n'invente pas de première ère :
+// elle attend, dans la nuit seule et en silence, et reprend d'elle-même dès que les fichiers répondent.
+const ETAT_INCONNU = {...ETAT0, ere: -1, inconnu: true};
+// Le dépôt : l'état de l'heure rejouée, avancé dans l'heure. Seule une heure lue à sa place (et non une heure de
+// remplacement) donne un état. Sans l'état de l'heure, la page garde le dernier état certain lu pendant la
+// consultation, figé (l'absence d'un état ne prouve pas qu'il ne s'est rien passé) ; sans aucun, elle attend.
+// Avant l'origine du logiciel, l'attente normale : l'image d'origine seule, sans dérive.
+function etatDepot(t){
+  if (t < ORIGINE) return {...ETAT0};
+  const H0 = Math.floor((t - RETARD) / HEURE_MS) * HEURE_MS + RETARD;
+  let e = MONDE.parHeure.get(H0), H = H0;
+  const certain = !!e;
+  if (!e) { for (const [k, v] of MONDE.parHeure) if (k <= t && (!e || k > H)) { e = v; H = k; } }
+  if (!e) return ETAT_INCONNU;
+  const u = borne((t - H) / HEURE_MS, 0, 1);
+  let s = {ere: e.ere, debutVu: e.debut + RETARD, charge: e.charge0 + (e.charge1 - e.charge0) * u, n: e.n,
+    strates: e.strates.map(x => ({tv: x.t + RETARD, e0: x.e0, graine: x.graine})), chute: null, chuteFinie: null, incertain: !certain};
+  // la chute de l'heure, ou celle de l'heure précédente qui se poursuit (« suite ») : quatre minutes dans tous les cas,
+  // à cheval sur deux heures s'il le faut ; l'ère suivante commence à sa fin, avec la strate qu'elle dépose
+  const ec = e.chute || e.suite;
+  if (ec) {
+    const c = {tv: ec.t + RETARD, kp: ec.kp, exige: ec.exige, charge: ec.charge, graine: ec.graine};
+    if (t >= c.tv + REGLE.chuteS * 1000) s = {...apresChute(s, c), incertain: !certain}; else if (t >= c.tv) s.chute = c;
+  }
+  return s;
+}
+function etatA(t){
+  if (MONDE.memo.t !== t) { MONDE.memo.t = t; MONDE.memo.s = etatDepot(t); }
+  return MONDE.memo.s;
+}
+// la chute en cours : u va de 0 à 1 en quatre minutes ; la reprise : b va de 0 à 1 en deux minutes après la chute
+const chuteU = (t, s) => s.chute ? borne((t - s.chute.tv) / (REGLE.chuteS * 1000), 0, 1) : null;
+const repriseB = (t, s) => s.n > 0 && t - s.debutVu < REGLE.repriseS * 1000 ? borne((t - s.debutVu) / (REGLE.repriseS * 1000), 0, 1) : null;
+const lisse = (a, b, x) => { const u = borne((x - a) / (b - a), 0, 1); return u * u * (3 - 2*u); };
+// la pesanteur revient : chaque couche tombe avec son retard, accélère (g t²), puis s'éteint au ras des étangs
+function tomber(u, retard){ const g = borne((u - .08 - retard) / .62, 0, 1); return {y: .78 * g * g, o: 1 - lisse(.55, 1, g), g}; }
+const frisson = u => u !== null && u < .1 ? 1 + .9 * Math.sin(Math.PI * u / .1) : 1;
+const pesanteur = s => 1 - Math.pow(1 - REGLE.gamma, s.n);
+const lourdeur = s => Math.min(1.2, s.charge / REGLE.S);
+
+const debutEre = t => etatA(t).debutVu;
+const depart = t => 1 - Math.exp(-Math.max(0, t - debutEre(t)) / DEPART);
+// L'âge de l'ère : 0 à son début, 0,2 au bout d'un jour, 0,6 d'une semaine, 1 d'un mois, 1,5 de six mois, 2 de deux ans
+// et demi ; les effets sont plafonnés à l'âge 2. Il pâlit l'origine de l'ère, écarte ses morceaux, élargit la
+// dislocation et le balancement de la figure, l'empreinte des épreuves et les écarts de la musique.
+const age = t => Math.min(2, Math.log1p(Math.max(0, t - debutEre(t)) / 86400000) / Math.log1p(30));
 const derive = document.getElementById("derive"), origineEl = document.getElementById("origine"), origineCorps = document.getElementById("origineCorps");
 const TUILE = 1/3, FRANGE = .07, morceauxOrigine = [];
 let baseOrigine = null;      // neuf morceaux, chacun débordant de 7 % en fondu sur ses voisins
 // Les fondus des neuf morceaux et du bord sont cuits une fois dans des toiles, à l'ouverture : à chaque image, le
 // navigateur n'a plus qu'à déplacer des images déjà faites (des masques CSS animés coûtent cher, surtout sous Firefox).
-function poserOrigine(){
-  const url = window.__APERCU ? window.__APERCU.origine : "origine/origine.jpg", src = new Image();
-  src.decoding = "async"; src.src = url;
-  src.onerror = () => origineEl.remove();
-  src.decode().then(() => {
+let origineDemandee = -1, origineMontree = -1, origineEssai = 0;
+const urlOrigine = k => k ? `origine/ere-${String(k).padStart(2, "0")}.jpg` : "origine/origine.jpg";
+// l'image au moment de la chute devient l'origine de l'ère suivante : le monde renaît de ses ruines.
+// Une origine d'ère pas encore déposée : la précédente en tient lieu, et la page redemande la bonne chaque minute,
+// sans rechargement, jusqu'à la poser.
+function chargerOrigine(k, frais){
+  const src = new Image(); src.decoding = "async";
+  src.src = urlOrigine(k) + (frais ? `?essai=${frais}` : "");
+  return src.decode().then(() => src);
+}
+function poserOrigine(k){
+  origineDemandee = k;
+  const essayer = j => chargerOrigine(j, origineEssai).then(img => { if (origineDemandee === k) afficherOrigine(j, img); },
+    () => { if (origineDemandee === k && j > 0 && origineMontree !== j - 1) return essayer(j - 1); });
+  essayer(k);
+}
+function relireOrigine(){
+  const k = origineDemandee; origineEssai++;
+  chargerOrigine(k, origineEssai).then(img => { if (origineDemandee === k) afficherOrigine(k, img); }, () => {});
+}
+function afficherOrigine(k, src){
+  origineMontree = k; baseOrigine = null; morceauxOrigine.length = 0; origineCorps.replaceChildren(); origineEl.classList.remove("vue");
+  {
     const S = 1024, fond = document.createElement("canvas"); fond.width = fond.height = S;
     const f = fond.getContext("2d"); f.drawImage(src, 0, 0, S, S);
     const rad = f.createRadialGradient(S/2, S/2, 0, S/2, S/2, S/2); rad.addColorStop(.74, "#000"); rad.addColorStop(1, "rgba(0,0,0,0)");
@@ -902,20 +1034,27 @@ function poserOrigine(){
       t.style.cssText = `position:absolute;left:${pct(x0)};top:${pct(y0)};width:${pct(TUILE + 2*FRANGE)};height:${pct(TUILE + 2*FRANGE)};transform-origin:50% 50%;will-change:transform`;
       t.dataset.c = c; origineCorps.append(t); morceauxOrigine.push(t);
     }
-    deuxImages(() => origineEl.classList.add("vue"));
-  }).catch(() => origineEl.remove());
+    deuxImages(() => { origineEl.classList.add("vue"); RENDU.origineVue = performance.now(); });
+  }
 }
 const frac = x => x - Math.floor(x);
 function animerOrigine(t){
+  const s = etatA(t), u = chuteU(t, s), b = repriseB(t, s);
+  if (s.inconnu) return;                                   // l'attente : aucune origine tant que l'ère n'est pas connue
+  if (s.ere !== origineDemandee) poserOrigine(s.ere);
   const d = depart(t), w = carre.clientWidth / N, v = vitesseA(t), amp = immobile ? 0 : 1.4 + 1.4*v;
-  const g = age(t);
-  origineCorps.style.opacity = ((1 - .62*d) * (1 - .55*Math.min(1, g))).toFixed(4);
+  const g = age(t), chute = u === null ? null : tomber(u, .1);
+  let op = (1 - .62*d) * (1 - .55*Math.min(1, g)), dop = d;
+  if (chute) op *= chute.o;
+  if (b !== null) { op *= b; dop = 1 - b + b*d; }     // la figure seule se fond dans l'origine nouvelle
+  origineCorps.style.opacity = op.toFixed(4);
   if (baseOrigine) baseOrigine.style.opacity = (1 - .75*Math.min(1, g)).toFixed(4);     // la copie entière s'efface plus vite que ses morceaux : la dislocation se lit
   origineCorps.style.transform = immobile ? "" : `rotate(${((1.2 + 2*g)*Math.sin(2*Math.PI*frac(t / 71000))).toFixed(3)}deg) scale(${(1 + .08*g + .012*Math.sin(2*Math.PI*frac(t / 47000))).toFixed(4)})`;
-  derive.style.opacity = d.toFixed(4);
+  derive.style.opacity = dop.toFixed(4);
   for (const im of morceauxOrigine) {
     const B = blocs[im.dataset.c], ph = 2*Math.PI*frac(t / (21000 / B.w)) + B.phi, ph2 = 2*Math.PI*frac(t / 33000) + B.phi;
-    const tx = (B.b*(1 + 30*d + 110*g) + 2.4*amp*Math.cos(ph)) * w, ty = (B.a*(1 + 24*d + 90*g) + 2.4*amp*Math.sin(ph2)) * w;
+    const tombe = u === null ? 0 : tomber(u, .03 + .1*frac(B.phi)).y * N;
+    const tx = (B.b*(1 + 30*d + 110*g) + 2.4*amp*Math.cos(ph)) * w, ty = (B.a*(1 + 24*d + 90*g) + 2.4*amp*Math.sin(ph2) + tombe) * w;
     im.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) rotate(${(B.a*(.2 + 4.5*d + 16*g) + (.7 + 2*g)*amp*Math.sin(ph*.5)).toFixed(3)}deg)`;
   }
 }
@@ -932,7 +1071,7 @@ function teinter(r, fondu){
 }
 // un tirage : graine et heure de tirage H (début, hh:02) ; la géométrie est celle de la dernière dizaine de minutes ronde
 function nouvelleScene(graine, H, fondu){
-  const t = Date.now(), k = Math.max(0, Math.floor((t - H) / PERIODE_GEOMETRIE));
+  const t = maintenant(), k = Math.max(0, Math.floor((t - H) / PERIODE_GEOMETRIE));
   const r = construire(graine, reglagesA(H + k*PERIODE_GEOMETRIE), E);
   const el = document.createElement("div"); el.className = "scene"; el.style.transitionDuration = fondu + "s";
   const L = {};
@@ -941,16 +1080,16 @@ function nouvelleScene(graine, H, fondu){
   L.foyer.style.background = `radial-gradient(closest-side, ${rgba(r.C.craie, .2)} 0%, ${rgba(r.C.craie, .06)} 50%, ${rgba(r.C.craie, 0)} 100%)`;
   const prets = [preparerCouches(r, ["figure", "flammes", "brume", "devant"]).then(out => Promise.all(Object.keys(out).map(c => poserCouche(L[c], out[c], 0))))];
   const ep = image(`epreuves/${String(graine % 1000 + 1).padStart(4, "0")}.jpg`, "voile-epreuve");
-  ep.onerror = () => ep.remove(); L.epreuve.append(ep);
+  ep.onerror = () => { ep.remove(); sc.epreuveManque = true; }; L.epreuve.append(ep);
   CX = r.cx; CY = r.cy;
   const orig = `${(r.cx/N*100).toFixed(2)}% ${(r.cy/N*100).toFixed(2)}%`;
   L.figure.style.transformOrigin = L.flammes.style.transformOrigin = L.memoire.style.transformOrigin = orig;
-  const sc = {el, L, graine, H, k, grille: [], r, mem: {acquis: toile(L.memoire), naissant: toile(L.memoire), poses: new Set(), F: null}};
+  const sc = {el, L, graine, H, k, grille: [], r, ep, pret: false, provisoire, mem: {acquis: toile(L.memoire), naissant: toile(L.memoire), poses: new Set(), F: null}};
   derive.appendChild(el);
   if (sceneAncienne) { const vieille = sceneAncienne; setTimeout(() => vieille.el.remove(), 2000); }
   sceneAncienne = scene; scene = sc;
   Promise.all(prets).then(() => {
-    teinter(r, fondu); deposer(sc, Date.now(), true);
+    teinter(r, fondu); deposer(sc, maintenant(), true); sc.pret = true;
     // le nouveau tirage se pose par-dessus l'ancien, qui reste entier jusqu'à disparaître dessous : aucune baisse de lumière
     deuxImages(() => el.classList.add("vue"));
     if (sceneAncienne) { const vieille = sceneAncienne; setTimeout(() => { vieille.el.querySelectorAll("img.couche-img").forEach(i => URL.revokeObjectURL(i.src)); vieille.el.remove(); if (sceneAncienne === vieille) sceneAncienne = null; }, (fondu + 5) * 1000); }
@@ -975,55 +1114,139 @@ function renouveler(sc, k){
 // ---------------------------------------------------------------- le mouvement, image par image
 function animer(sc, t){
   const P = reglagesA(t), f = immobile ? 0 : phaseDe(sc, t), L = sc.L, w = carre.clientWidth / N, v = vitesseA(t), g = age(t), ample = 1 + 1.2*g;
+  // le monde s'alourdit avec la charge ; il garde le poids des chutes passées ; pendant la chute, tout tombe
+  const s = etatA(t), h = lourdeur(s), gr = pesanteur(s), u = chuteU(t, s), b = repriseB(t, s), cote = N * w;
+  const ch = k => u === null ? {y: 0, o: b === null ? 1 : b, g: 0} : tomber(u, k), bas = (lourd, poids) => (lourd*h + poids*gr) * cote;
+  const cB = ch(.05), cD = ch(0), cF = ch(0), cM = ch(.12), cE = ch(.16), cL = ch(.02);
   const bx = (14*Math.sin(f) + 5*Math.sin(f*2.3 + 1)) * ample * w + .8*incl.sx, by = 6*Math.sin(f*.7 + 1) * ample * w + .8*incl.sy;
-  L.brume.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) scale(${(1.04 + .02*Math.sin(f*.5)).toFixed(4)}) skewX(${(2.2*Math.sin(f*.8)).toFixed(2)}deg)`;
-  L.devant.style.transform = `translate(${(-bx*1.8).toFixed(1)}px,${(by*1.6).toFixed(1)}px) scale(${(1.06 + .03*Math.sin(f*.6 + 2)).toFixed(4)}) skewX(${(-3*Math.sin(f*.9)).toFixed(2)}deg)`;
-  L.brume.style.opacity = L.devant.style.opacity = P.brume.toFixed(3);
+  L.brume.style.transform = `translate(${bx.toFixed(1)}px,${(by + bas(.07, .04) + cB.y*cote).toFixed(1)}px) scale(${(1.04 + .02*Math.sin(f*.5)).toFixed(4)}, ${(1.04 + .02*Math.sin(f*.5) - .06*h).toFixed(4)}) skewX(${(2.2*Math.sin(f*.8)).toFixed(2)}deg)`;
+  L.devant.style.transform = `translate(${(-bx*1.8).toFixed(1)}px,${(by*1.6 + bas(.08, .05) + cD.y*cote).toFixed(1)}px) scale(${(1.06 + .03*Math.sin(f*.6 + 2)).toFixed(4)}) skewX(${(-3*Math.sin(f*.9)).toFixed(2)}deg)`;
+  L.brume.style.opacity = (P.brume * cB.o).toFixed(3); L.devant.style.opacity = (P.brume * cD.o).toFixed(3);
   const rot = `rotate(${(P.rotation + (2.2 + 5*g)*Math.sin(f*.27)).toFixed(3)}deg) scale(${(1 + .008*Math.sin(f*.4)).toFixed(4)})`;
-  L.figure.style.transform = L.flammes.style.transform = L.memoire.style.transform = rot;
-  L.flammes.style.opacity = P.flammes.toFixed(3);
-  const dis = Math.max(0, P.dislocation - 1), A = 2 + 6*dis + 12*g, amp = (1.6 + 1.6*v) * (1 + .5*g);
+  L.figure.style.transform = rot;
+  L.flammes.style.transform = `translate(0px,${(bas(.035, .06) + cF.y*cote).toFixed(1)}px) ` + rot;
+  L.memoire.style.transform = `translate(0px,${(cM.y*cote).toFixed(1)}px) ` + rot;
+  L.flammes.style.opacity = (P.flammes * (1 - .35*Math.min(1, h)) * frisson(u) * cF.o).toFixed(3);
+  L.memoire.style.opacity = cM.o.toFixed(3);
+  // la figure reste seule : pendant la chute, ses morceaux reviennent à leur place
+  const repos = u === null ? 1 : 1 - lisse(.1, .7, u), affaisse = 1.5 * h * w;
+  const dis = Math.max(0, P.dislocation - 1), A = (2 + 6*dis + 12*g) * repos, amp = (1.6 + 1.6*v) * (1 + .5*g) * repos;
   for (const im of L.figure.querySelectorAll(".morceau")) {
     const B = blocs[im.dataset.c], ph = f*B.w + B.phi;
-    const tx = (B.b*(3 + 8*dis + 36*g) + 2.6*amp*Math.cos(ph*.7)) * w, ty = (B.a*(2 + 6*dis + 28*g) + 2.6*amp*Math.sin(ph*.9 + 1)) * w;
+    const tx = (B.b*(3 + 8*dis + 36*g) * repos + 2.6*amp*Math.cos(ph*.7)) * w, ty = (B.a*(2 + 6*dis + 28*g) * repos + 2.6*amp*Math.sin(ph*.9 + 1)) * w + affaisse * (1 + B.a);
     im.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${(B.a*A + Math.sin(ph)*amp).toFixed(2)}deg)`;
   }
   if (sc.mem && sc.mem.naissant) sc.mem.naissant.style.opacity = ((t % 20000) / 20000).toFixed(4);
   const avance = borne((t - sc.H) / 3600000, 0, 1);
-  L.epreuve.style.opacity = (.18 + .12*Math.min(1, g) + .22*Math.sin(Math.PI*avance) + .05*Math.sin(f*.37)).toFixed(3);
-  L.epreuve.style.transform = `rotate(${(-.25*P.rotation).toFixed(2)}deg) scale(${(1 + .015*Math.sin(f*.3)).toFixed(4)})`;
+  L.epreuve.style.opacity = ((.18 + .12*Math.min(1, g) + .22*Math.sin(Math.PI*avance) + .05*Math.sin(f*.37)) * cE.o).toFixed(3);
+  L.epreuve.style.transform = `translate(0px,${(cE.y*cote).toFixed(1)}px) rotate(${(-.25*P.rotation).toFixed(2)}deg) scale(${(1 + .015*Math.sin(f*.3)).toFixed(4)})`;
   const [lx, ly] = tourne([P.lueur.x*N, P.lueur.y*N], [CX, CY], P.rotation);
-  L.lueur.style.transform = `translate(${((lx/N - .41)/.82*100).toFixed(2)}%,${((ly/N - .41)/.82*100).toFixed(2)}%)`;
-  L.lueur.style.opacity = P.lueur.force.toFixed(3);
+  L.lueur.style.transform = `translate(${((lx/N - .41)/.82*100).toFixed(2)}%,${((ly/N - .41 + .1*h + .06*gr + cL.y)/.82*100).toFixed(2)}%)`;
+  L.lueur.style.opacity = (P.lueur.force * cL.o).toFixed(3);
   const fo = foyerA(t), [fx, fy] = tourne([fo.x*N, fo.y*N], [CX, CY], P.rotation);
   L.foyer.style.transform = `translate(${((fx/N - .2)/.4*100).toFixed(2)}%,${((fy/N - .2)/.4*100).toFixed(2)}%)`;
-  L.foyer.style.opacity = fo.f.toFixed(3);
+  L.foyer.style.opacity = (fo.f * cL.o).toFixed(3);
 }
 function boucle(){
-  const t = Date.now();
+  const t = maintenant();
   incl.sx += (incl.x - incl.sx) * .06; incl.sy += (incl.y - incl.sy) * .06;          // l'inclinaison, adoucie
   animerOrigine(t);
   for (const sc of [sceneAncienne, scene]) if (sc) animer(sc, t);
+  animerMonde(t);
   requestAnimationFrame(boucle);
 }
 
+// ---------------------------------------------------------------- le poids et les strates
+// Ce qui est tombé forme une strate au bas de l'image, définitive, aux couleurs de la nuit en cours au moment de la
+// chute ; chaque effondrement en ajoute une, et les anciennes se tassent avec l'âge du logiciel sans disparaître.
+const poidsEl = document.getElementById("poids"), stratesEl = document.getElementById("strates");
+const STRATES = {cle: "", couleurs: new Map(), t: 0};
+let secoue = null;
+function couleursStrate(x){
+  if (STRATES.couleurs.has(x.tv)) return STRATES.couleurs.get(x.tv);
+  STRATES.couleurs.set(x.tv, null);
+  const fixer = gr => { STRATES.couleurs.set(x.tv, chromation(Hasard(gr * 31))[1]); STRATES.cle = ""; };
+  if (x.graine !== null && x.graine !== undefined) fixer(x.graine);
+  else chefDeLHeure(debutHeure(x.tv) - 3600000).then(c => fixer(empreinte(`${cleHeure(x.tv)}|${c.titre}`)), () => fixer(empreinte(cleHeure(x.tv) + "|")));
+  return null;
+}
+function dessinerStrates(t, s){
+  const u = chuteU(t, s), liste = s.strates.map(x => ({...x, pousse: 1}));
+  if (u !== null) liste.push({tv: s.chute.tv, e0: epaisseurStrate(s.chute.charge), graine: s.chute.graine, pousse: lisse(.45, .95, u)});
+  const cle = liste.map(x => `${x.tv}:${x.pousse.toFixed(2)}:${STRATES.couleurs.get(x.tv) ? 1 : 0}`).join(",") + `|${Math.floor(t / 864e5)}|${E.SW}x${E.SH}|${carre.clientWidth}`;
+  if (cle === STRATES.cle) return;
+  STRATES.cle = cle;
+  const px = carre.clientWidth / N * Math.min(2, devicePixelRatio || 1) * .8, c = stratesEl;
+  c.style.left = pc(-E.ox); c.style.top = pc(-E.oy); c.style.width = pc(E.SW); c.style.height = pc(E.SH);
+  c.width = Math.round(E.SW * px); c.height = Math.round(E.SH * px);
+  const x2 = c.getContext("2d"); x2.clearRect(0, 0, c.width, c.height);
+  let base = c.height;
+  for (const x of liste) {
+    const C = couleursStrate(x); if (!C) continue;
+    const e = x.e0 * tassement((t - x.tv) / (365.25 * 864e5)) * x.pousse * N * px; if (e < .5) continue;
+    const r = Hasard(Math.floor(x.tv / 1000) % 2147483647), ph = [r.uniform(0, 6.28), r.uniform(0, 6.28), r.uniform(0, 6.28)];
+    const bord = X => base - e * (1 + .22*Math.sin(X/c.width*7.3 + ph[0]) + .12*Math.sin(X/c.width*23 + ph[1]) + .06*Math.sin(X/c.width*71 + ph[2]));
+    const path = () => { x2.beginPath(); x2.moveTo(0, base); for (let X = 0; X <= c.width; X += 6) x2.lineTo(X, bord(X)); x2.lineTo(c.width, base); x2.closePath(); };
+    const gr = x2.createLinearGradient(0, base - e*1.3, 0, base);
+    gr.addColorStop(0, rgba(C.brume[0], .42)); gr.addColorStop(.5, rgba(C.lune, .26)); gr.addColorStop(1, rgba(C.nuit[0], .6));
+    // au-dessus du lit, la brume tombée achève de se poser
+    const voile = x2.createLinearGradient(0, base - e*2.6, 0, base - e*.8);
+    voile.addColorStop(0, rgba(C.brume[0], 0)); voile.addColorStop(1, rgba(C.brume[0], .1));
+    x2.fillStyle = voile; x2.fillRect(0, base - e*2.6, c.width, e*1.8);
+    path(); x2.fillStyle = gr; x2.fill();
+    x2.save(); path(); x2.clip();
+    // les lits : de fines lignes de craie, la veine chaude des flambettes tombées, des éclats pris dans la masse
+    x2.strokeStyle = rgba(C.craie, .07); x2.lineWidth = 1;
+    for (let k = 1; k < 6; k++) { x2.beginPath(); for (let X = 0; X <= c.width; X += 8) { const y = base - e*k/6 + 1.5*Math.sin(X/37 + k + ph[0]); X ? x2.lineTo(X, y) : x2.moveTo(X, y); } x2.stroke(); }
+    x2.strokeStyle = rgba(C.flamme, .2); x2.lineWidth = 1.2; x2.beginPath();
+    for (let X = 0; X <= c.width; X += 6) { const y = base - e*.62 + e*.08*Math.sin(X/53 + ph[1]); X ? x2.lineTo(X, y) : x2.moveTo(X, y); }
+    x2.stroke();
+    // les fragments tombés : de petits triangles pris dans la masse, quelques-uns encore chauds
+    for (let k = 0; k < c.width / 5; k++) {
+      const X = r.uniform(0, c.width), Y = base - e * Math.pow(r.random(), 1.6), a = r.uniform(1, 4.2) * px, th = r.uniform(0, 6.283), chaud = r.random() < .06;
+      x2.save(); x2.translate(X, Y); x2.rotate(th); x2.beginPath(); x2.moveTo(0, -a); x2.lineTo(a*.87, a*.5); x2.lineTo(-a*.87, a*.5); x2.closePath();
+      if (r.random() < .5) { x2.fillStyle = rgba(chaud ? C.flamme : C.craie, chaud ? .35 : .18); x2.fill(); } else { x2.strokeStyle = rgba(chaud ? C.flamme : C.craie, chaud ? .4 : .22); x2.lineWidth = .8; x2.stroke(); }
+      x2.restore();
+    }
+    x2.restore();
+    x2.strokeStyle = rgba(C.craie, .26); x2.lineWidth = 1; x2.setLineDash([9, 5]); x2.beginPath();
+    for (let X = 0; X <= c.width; X += 6) X ? x2.lineTo(X, bord(X)) : x2.moveTo(X, bord(X));
+    x2.stroke(); x2.setLineDash([]);
+    base -= e * .92;
+  }
+}
+function animerMonde(t){
+  const s = etatA(t), u = chuteU(t, s), h = lourdeur(s);
+  document.body.classList.toggle("attente", !!s.inconnu);      // l'état est inconnu : la nuit seule, en attendant le dépôt
+  // le poids : la nuit s'épaissit par le haut quand la charge monte ; il tombe avec le reste
+  poidsEl.style.opacity = (.55 * Math.min(1, h) * (u === null ? 1 : 1 - lisse(.2, .8, u))).toFixed(3);
+  if (u !== null && u < .1 && secoue !== s.chute.tv) { secoue = s.chute.tv; monde.classList.remove("secoue"); void monde.offsetWidth; monde.classList.add("secoue"); }
+  if (t - STRATES.t > 400 || u !== null) { STRATES.t = t; dessinerStrates(t, s); }
+}
+
 // ---------------------------------------------------------------- le temps qui passe : tirages, géométrie, mémoire
-let heureTirage = null, titreTirage = "", chercheHeure = null;
+let heureTirage = null, titreTirage = "", chercheHeure = null, provisoire = false, relance = 0;
 function former(h, H, titre, fondu){
   heureTirage = h; titreTirage = titre;
-  const graine = empreinte(`${h}|${titre}`);
-  nouvelleScene(graine, H, fondu);
-  sauverMemoire();
+  nouvelleScene(empreinte(`${h}|${titre}`), H, fondu);
 }
 function pas(){
-  const t = Date.now(), h = cleHeure(t), H = debutHeure(t) + DECALAGE;
-  if (h !== heureTirage && chercheHeure !== h) {
+  const t = maintenant(), h = cleHeure(t), H = debutHeure(t) + DECALAGE;
+  // un tirage formé sans l'article de tête (fichier pas encore lu) est provisoire : l'article est relu chaque minute, et
+  // le tirage refait par fusion dès qu'il est connu (aucune graine n'est gardée d'une visite précédente)
+  const relire = h === heureTirage && provisoire && Date.now() >= relance;
+  if ((h !== heureTirage && chercheHeure !== h) || relire) {
     // former : l'article le plus modifié de l'heure ronde écoulée, lu dans l'historique public, donne la graine
-    chercheHeure = h;
+    chercheHeure = h; relance = Date.now() + 60000;
     const premier = heureTirage === null;
     Promise.race([chefDeLHeure(debutHeure(t) - 3600000), new Promise((_, non) => setTimeout(() => non(new Error("délai")), 12000))])
-      .then(c => c.titre, () => (memo && memo.heure === h ? memo.titre : ""))
-      .then(titre => { if (cleHeure(Date.now()) === h && !(heureTirage === h && courant && courant.graine === empreinte(`${h}|${titre}`))) former(h, H, titre, premier ? 6 : FUSION_TIRAGE); });
+      .then(c => ({titre: c.titre, sur: true}), () => ({titre: "", sur: false}))
+      .then(({titre, sur}) => {
+        if (cleHeure(maintenant()) !== h || (heureTirage === h && !sur)) return;
+        const deja = heureTirage === h && courant && courant.graine === empreinte(`${h}|${titre}`);
+        provisoire = !sur;
+        if (!deja) former(h, H, titre, premier ? 6 : FUSION_TIRAGE);
+      });
   }
   if (scene) {
     const k = Math.floor((t - scene.H) / PERIODE_GEOMETRIE);
@@ -1032,18 +1255,6 @@ function pas(){
     if (suivante < 7 && avance < 60000 && avance > 0) preparerRenouvellement(scene, suivante);
     deposer(scene, t, false);
   }
-}
-function sauverMemoire(){
-  const w = ventA(Date.now());
-  try { localStorage.setItem(CLE_MEMOIRE, JSON.stringify({v: 1, t: Date.now(), heure: heureTirage, titre: titreTirage, kp: null, graine: courant ? courant.graine : null, etat: {}, phase: 0, debit: null,
-    vent: w ? {t: Date.now(), arrivee: Date.now(), src: "", v: w.v, n: w.n, T: w.T, bt: w.bt, by: w.by, bz: w.bz} : null})); } catch (e) {}
-}
-// reprise : si la mémoire porte le tirage de l'heure en cours, il réapparaît aussitôt, à sa place dans la dérive
-function reprendre(){
-  if (!memo || memo.graine === null || memo.heure !== cleHeure(Date.now())) return false;
-  heureTirage = memo.heure; titreTirage = memo.titre;     // la graine sera tout de même vérifiée dans l'historique
-  nouvelleScene(memo.graine, debutHeure(Date.now()) + DECALAGE, 6);
-  return true;
 }
 
 // =================================================================== la veillée : la musique de fond, une fonction du temps
@@ -1067,7 +1278,7 @@ function reprendre(){
 //     paraît : sa hauteur vient de sa place sur la courbe, sa force de l'ampleur de la modification ;
 //  6. un Kp agité réveille le chien de la vielle, le battement rythmique de la roue.
 // Le son est fait dans la page (Web Audio) : rien n'est chargé que le corpus. Un clic sur l'image donne ou retire
-// le son (le navigateur exige un geste) ; Maj+M enregistre l'heure en cours en fichier MIDI.
+// le son (le navigateur exige un geste).
 const VEILLEE = {corpus: null, ctx: null, actif: false, prog: 0, cache: new Map(), bourdon: null, graineBourdon: null};
 const TRANCHE = 20000;
 const GAMMES = [[0,2,4,5,7,9,11],[0,2,3,5,7,9,10],[0,1,3,5,7,8,10],[0,2,4,6,7,9,11],[0,2,4,5,7,9,10],[0,2,3,5,7,8,10],[0,1,3,5,6,8,10]];
@@ -1138,6 +1349,7 @@ function etendre(F, jusqua){
   const C = VEILLEE.corpus, M = C.ordre.length, saut = Math.max(1, Math.round(M * .6180339887)), saut2 = Math.max(1, Math.round(M * .3819660113));
   const finHeure = F.H + 3600000;
   while (F.t < jusqua && F.t < finHeure && F.n < 400) {
+    if (etatA(F.t).inconnu) break;                     // l'ère n'est pas connue : rien n'est composé, le fil reprendra
     const tp = F.t, R = reglagesMusique(tp), i = F.n;
     const temps = 60000 / (54 + 30 * borne((R.v - 300) / 450, 0, 1));
     // le mode ne change qu'entre deux phrases, et seulement quand le ciel a franchi nettement le seuil
@@ -1203,6 +1415,7 @@ function composer(s){
   if (VEILLEE.cache.has(s)) return VEILLEE.cache.get(s);
   const C = VEILLEE.corpus, ts = s * TRANCHE, sc = sceneA(ts);
   if (!C || !sc || ts >= sc.H + 3600000) return null;        // l'heure de cette scène est finie : on attend le tirage suivant
+  if (etatA(ts).inconnu || etatA(ts + TRANCHE).inconnu) return null;   // l'attente : rien n'est composé ni gardé
   const F = filDe(sc);
   etendre(F, ts + 2 * TRANCHE);        // une tranche d'avance : la note tenue connaît la phrase qui la relaie
   // la mélodie de la tranche : les phrases du fil qui y commencent (une phrase peut déborder sur la suivante)
@@ -1250,8 +1463,14 @@ function sortie(pan, envoi){
   const e = ctx.createGain(); e.gain.value = envoi; p.connect(sec); p.connect(e).connect(rev);
   return p;
 }
+// pendant la chute, toutes les voix descendent d'une octave en une minute et demie, ralentissent, puis se taisent ;
+// vingt secondes de silence ; l'ère nouvelle reprend avec les airs tels quels
+function sonChute(tn){ const s = etatA(tn), u = chuteU(tn, s); return u === null ? null : {u, bas: Math.min(1, u / .4)}; }
 function jouer(e, a){
-  const {ctx, anche} = VEILLEE, f = hz(e.p), dur = e.dur / 1000, fin = a + dur;
+  if (etatA(e.t).inconnu) return;
+  const sc = sonChute(e.t);
+  if (sc && (sc.u >= .6 || e.voix === "cloche" || e.voix === "chien")) return;
+  const {ctx, anche} = VEILLEE, f = hz(e.p) * (sc ? Math.pow(2, -sc.bas) : 1), dur = e.dur / 1000 * (sc ? 1 + sc.bas : 1), fin = a + dur;
   if (a + dur < ctx.currentTime) return;
   const g = ctx.createGain(); g.gain.value = 0;
   if (e.voix === "chanter") {
@@ -1305,11 +1524,14 @@ function bourdon(r, a){
     VEILLEE.graineBourdon = r.graine;
     for (const [o, k] of VEILLEE.bourdon.osc) o.frequency.setTargetAtTime(f[k], a, 2.5);     // le bourdon rejoint la nouvelle tonique en quelques secondes
   }
-  VEILLEE.bourdon.lp.frequency.setTargetAtTime(borne(450 + 40 * r.bt, 450, 1400), a, 8);   // le champ total éclaire le bourdon
+  VEILLEE.bourdon.lp.frequency.setTargetAtTime(borne(450 + 40 * r.bt, 450, 1400) * (1 - .25 * Math.min(1, lourdeur(etatA(maintenant())))), a, 8);   // le champ total éclaire le bourdon ; la charge l'assombrit
+  const sc = sonChute(maintenant());
+  if (sc) { for (const [o, k] of VEILLEE.bourdon.osc) o.frequency.setTargetAtTime(f[k] * Math.pow(2, -sc.bas), a, 6); VEILLEE.graineBourdon = null; }
+  VEILLEE.bourdon.g.gain.setTargetAtTime((sc && sc.u >= .55) || etatA(maintenant()).inconnu ? 0 : .06, a, sc ? 1.5 : 3);
 }
 function planifier(){
   if (!VEILLEE.actif || !VEILLEE.ctx) return;
-  const now = Date.now(), dec = VEILLEE.ctx.currentTime - now / 1000, fin = now + 1600;
+  const now = maintenant(), dec = VEILLEE.ctx.currentTime - now / 1000, fin = now + 1600;
   for (let s = Math.floor(VEILLEE.prog / TRANCHE) - 1; s <= Math.floor(fin / TRANCHE); s++) {     // une phrase commencée dans la tranche d'avant peut finir dans celle-ci
     const r = composer(s); if (!r) continue;
     if (s * TRANCHE + TRANCHE > VEILLEE.prog) bourdon(r, Math.max(VEILLEE.ctx.currentTime, s * TRANCHE / 1000 + dec));
@@ -1322,7 +1544,7 @@ function basculerSon(){
   if (!VEILLEE.ctx) monterSon();
   const {ctx, maitre} = VEILLEE;
   if (!VEILLEE.actif) {
-    VEILLEE.actif = true; VEILLEE.prog = Date.now();
+    VEILLEE.actif = true; VEILLEE.prog = maintenant();
     ctx.resume(); maitre.gain.cancelScheduledValues(ctx.currentTime); maitre.gain.setTargetAtTime(.9, ctx.currentTime, 1.4);
     planifier();
   } else {
@@ -1330,46 +1552,15 @@ function basculerSon(){
   }
 }
 
-// ---------------------------------------------------------------- le fichier MIDI de l'heure en cours (Maj+M)
-function midiHeure(){
-  const now = Date.now(), H = debutHeure(now) + DECALAGE, pistes = {chanter: [0, 109], vielle: [1, 110], cloche: [2, 14], chien: [3, 110]}, ev = [];
-  let r0 = null;
-  for (let s = Math.floor(H / TRANCHE); s <= Math.floor(now / TRANCHE); s++) { const r = composer(s); if (!r) continue; r0 = r0 || r; for (const e of r.ev) if (e.t >= H && e.t < now) ev.push(e); }
-  if (!r0) return null;
-  const tick = ms => Math.max(0, Math.round((ms - H) * .96));        // 120 à la noire, 480 tics : 0,96 tic par milliseconde
-  const vl = n => { const o = [n & 127]; while ((n >>= 7)) o.unshift((n & 127) | 128); return o; };
-  const piste = l => { const rang = m => m[0] === 255 ? 0 : (m[0] & 240) === 192 ? 1 : (m[0] & 240) === 128 ? 2 : 3;
-    l.sort((a, b) => a[0] - b[0] || rang(a[1]) - rang(b[1])); let t = 0; const o = []; for (const [tt, m] of l) { o.push(...vl(tt - t), ...m); t = tt; } o.push(0, 255, 47, 0);
-    return [77, 84, 114, 107, (o.length >>> 24) & 255, (o.length >>> 16) & 255, (o.length >>> 8) & 255, o.length & 255, ...o]; };
-  const tracks = [piste([[0, [255, 81, 3, 7, 161, 32]], [0, [255, 3, 10, ...[..."Simplexe I"].map(c => c.charCodeAt(0))]]])];
-  for (const [voix, [ch, prog]] of Object.entries(pistes)) {
-    const l = [[0, [192 | ch, prog]]];
-    for (const e of ev) if (e.voix === voix) { const p = Math.round(e.p), v = borne(Math.round(e.v * 110), 1, 127); l.push([tick(e.t), [144 | ch, p, v]], [tick(e.t + e.dur), [128 | ch, p, 0]]); }
-    tracks.push(piste(l));
-  }
-  const b = 48 + r0.ton - (r0.ton > 7 ? 12 : 0);       // le bourdon de l'heure, canal 5
-  tracks.push(piste([[0, [196, 110]], [0, [148, b, 40]], [0, [148, b + 7, 40]], [tick(now), [132, b, 0]], [tick(now), [132, b + 7, 0]]]));
-  const tete = [77, 84, 104, 100, 0, 0, 0, 6, 0, 1, 0, tracks.length, 1, 224];
-  return new Blob([new Uint8Array([...tete, ...tracks.flat()])], {type: "audio/midi"});
-}
-function enregistrerMidi(){
-  const b = midiHeure(); if (!b) return;
-  const a = document.createElement("a"), cle = cleHeure(Date.now()).replace("|", "_") + "h";
-  a.href = URL.createObjectURL(b); a.download = `simplexe-i-veillee_${cle}.mid`; document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-
 // =================================================================== la page : l'image et un mot
-// un clic donne ou retire le son ; un double clic met en plein écran (le clic simple attend de savoir s'il est double)
-let clicEnAttente = null;
+// La page n'a pas d'autre geste qu'un clic sur l'image, qui donne ou retire la musique de fond, et le lien « doc » :
+// ni raccourci clavier, ni menu, ni plein écran, ni panneau caché.
 monde.addEventListener("click", () => {
-  // dans le geste même : réveiller le son et demander l'inclinaison (Safari l'exige) ; la bascule attend le double clic éventuel
+  // dans le geste même : réveiller le son et demander l'inclinaison (Safari l'exige)
   demanderInclinaison();
   try { if (VEILLEE.corpus && !VEILLEE.ctx) monterSon(); if (VEILLEE.ctx) VEILLEE.ctx.resume(); } catch (e) {}
-  clearTimeout(clicEnAttente); clicEnAttente = setTimeout(basculerSon, 320);
+  basculerSon();
 });
-monde.addEventListener("dblclick", () => { clearTimeout(clicEnAttente); try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} });
-addEventListener("keydown", e => { if (e.key === "M" && e.shiftKey && !e.ctrlKey && !e.metaKey) enregistrerMidi(); });
 let repos;
 const eveil = () => { document.body.classList.remove("repos"); clearTimeout(repos); repos = setTimeout(() => document.body.classList.add("repos"), 3000); };
 for (const ev of ["mousemove", "pointerdown", "keydown", "touchstart"]) addEventListener(ev, eveil, {passive: true});
@@ -1380,28 +1571,41 @@ if (screen.orientation && screen.orientation.addEventListener) screen.orientatio
 addEventListener("orientationchange", () => { orienter(); });
 orienter();
 addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => {
-  orienter(); E = etendueEcran();
+  orienter(); E = etendueEcran(); STRATES.cle = "";
   if (!scene) return;
   const r = construire(scene.graine, reglagesA(scene.H + scene.k*PERIODE_GEOMETRIE), E);
   preparerCouches(r, ["brume", "devant"]).then(out => { for (const c of Object.keys(out)) poserCouche(scene.L[c], out[c], 1); });
-  deposer(scene, Date.now(), true);
+  deposer(scene, maintenant(), true);
 }, 400); });
 
+// Le relevé du rendu : ce qui doit être vrai avant de photographier l'origine d'une ère (outils/rendre_origine.py).
+if (HORLOGE.rendu) window.__simplexeRendu = () => {
+  const t = maintenant(), s = etatA(t), Y = Math.floor((t - RETARD) / HEURE_MS) * HEURE_MS;
+  const sc = scene, ep = sc && sc.ep, heures = [-2, -1, 0, 1].map(k => { const h = heureJouee(Y + k*HEURE_MS); return h ? {cle: h.cle, remplacement: h.decalage !== RETARD} : null; });
+  const r = {version: VERSION_APP, instant: t, instantIso: new Date(t).toISOString(), fige: HORLOGE.fige,
+    etat: {connu: !s.inconnu, certain: !s.inconnu && !s.incertain, ere: s.ere, n: s.n, chute: !!s.chute, chuteVue: s.chute ? s.chute.tv : null,
+      avancement: s.chute ? chuteU(t, s) : null, strates: s.strates.length, debutVu: s.debutVu, charge: s.charge, attente: document.body.classList.contains("attente")},
+    origine: {voulue: origineDemandee, montree: origineMontree, posee: RENDU.origineVue > 0 && origineEl.classList.contains("vue"), url: origineMontree >= 0 ? urlOrigine(origineMontree) : null},
+    scene: sc ? {graine: sc.graine, pret: sc.pret, provisoire: sc === scene ? provisoire : !!sc.provisoire, visible: sc.el.classList.contains("vue"),
+      epreuve: ep ? {fichier: ep.getAttribute("src"), chargee: ep.complete && ep.naturalWidth > 0} : null, epreuveManque: !!sc.epreuveManque} : null,
+    donnees: {index: !!DONNEES.index, heures, lues: heures.map(h => h && DONNEES.heures.has(h.cle) && !DONNEES.echecs.has(h.cle))},
+    erreurs: RENDU.erreurs.slice(0, 20)};
+  r.pret = r.etat.certain && r.origine.montree === s.ere && r.origine.voulue === s.ere && r.origine.posee && !!r.scene && r.scene.pret && r.scene.visible
+    && !r.scene.provisoire && !!r.scene.epreuve && r.scene.epreuve.chargee && r.donnees.lues[2] && !r.erreurs.length;
+  return r;
+};
 (async () => {
   const delai = ms => new Promise(r => setTimeout(r, ms));
-  poserOrigine();
+  if (HORLOGE.rendu) document.body.classList.add("rendu");
   lireCorpus();
   setInterval(planifier, 250);
   requestAnimationFrame(boucle);          // l'origine respire dès l'ouverture, avant même les flux
   await Promise.race([lireIndex().then(chargerDonnees), delai(15000)]);
-  reprendre();
   pas();
   setInterval(pas, 1000);
-  setInterval(() => chargerDonnees(), 60000);                 // les fichiers d'une heure ne changent plus : on suit seulement le temps
+  setInterval(() => chargerDonnees(), 60000);                 // les fichiers d'une heure ne changent plus : on suit le temps, et on relit ce qui manque
   setInterval(() => lireIndex(), 10 * 60 * 1000);
-  setInterval(sauverMemoire, 10000);
-  addEventListener("pagehide", sauverMemoire);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) sauverMemoire(); });
+  setInterval(() => { if (origineDemandee > origineMontree) relireOrigine(); }, 60000);   // une origine d'ère pas encore déposée
 })();
 }
 </script>

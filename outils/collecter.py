@@ -7,12 +7,24 @@ quarante-huit heures de retard, à partir des fichiers que ce programme dépose 
 Pour chaque heure UTC achevée Y (et jusqu'à 72 heures manquées), il écrit donnees/AAAA-MM-JJ/HH.json :
 - vent : les mesures du satellite actif en L1 dont l'arrivée sur Terre (instant de mesure + 1,5 million de km
   divisés par la vitesse) tombe dans [Y, Y + 1 h) : [arrivée en s depuis Y, v, n, T, Bt, By, Bz] ;
-- kp : l'indice Kp estimé minute par minute dans [Y, Y + 1 h) (à défaut l'indice trihoraire) : [s depuis Y, Kp] ;
+- kp : l'indice Kp estimé minute par minute dans [Y, Y + 1 h) ; quand la mesure minute de l'heure n'est plus servie
+  (elle ne remonte que de quelques heures), l'indice trihoraire de la tranche qui contient Y, gardé sept jours : [0, Kp] ;
 - modifs : les modifications d'articles de fr.wikipedia dans [Y, Y + 1 h) : [s depuis Y, rcid, n° de titre, Δ, drapeaux]
   (drapeaux : 1 robot, 2 création), et titres : la table des titres ;
-- chef : l'article le plus modifié de l'heure et son nombre de modifications (à égalité, l'ordre alphabétique).
+- chef : l'article le plus modifié de l'heure et son nombre de modifications (à égalité, l'ordre alphabétique) ;
+- etat : l'état du monde de cette heure (ère, charge, strates, effondrement éventuel, chute de l'heure précédente qui
+  se poursuit, compte de la charge), calculé par monde.py.
 Un fichier écrit n'est jamais réécrit. donnees/index.json liste les heures présentes. Les fichiers de plus de huit
-jours sont retirés de la page (ils restent dans l'historique du dépôt ; l'archive garde le résumé de chaque heure).
+jours sont retirés de la page (ils restent dans l'historique du dépôt ; l'archive garde le résumé de chaque heure, et
+monde/charge/ le compte de la charge de chacune).
+
+Un fichier d'heure sans champ « etat » n'est pas de la réédition (la première dérive, version 1.0.0 de ce programme,
+n'en écrivait pas) : il est tenu pour absent et remplacé par la collecte, s'il est encore dans la fenêtre de
+rattrapage. Les traces de la première dérive ne comptent jamais dans la seconde.
+
+Si l'état du monde ne peut pas être repris sans risque (monde.MondeIncoherent : état absent alors que le monde a
+existé, illisible, incohérent, origine changée après le lancement), rien n'est écrit, pas même le ménage : le
+diagnostic est imprimé (et ajouté au résumé de la tâche dans GitHub Actions) et le programme s'arrête en erreur.
 
 Usage : python3 collecter.py DOSSIER_DU_DEPOT [--depuis-heures 72]
 """
@@ -20,8 +32,13 @@ import argparse, json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-VERSION = "1.0.0"
-# Versions : 1.0.0.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from monde import Monde, MondeIncoherent, ecrire_atomique   # noqa: E402
+
+VERSION = "1.2.0"
+# Versions : 1.0.0 ; 1.1.0 : Kp trihoraire quand la mesure minute manque, état du monde (monde.py) ;
+# 1.2.0 : arrêt sans rien écrire si l'état du monde ne peut pas être repris, fichiers de la première dérive tenus pour
+# absents, empreinte de chaque fichier d'heure dans le livre de la charge et les justificatifs, écriture atomique.
 UA = f"simplexe-i-collecte/{VERSION} (https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'marcel-simplexe')}; Marcel Simplexe)"
 HEURE = timedelta(hours=1)
 L1_KM = 1.5e6
@@ -91,16 +108,33 @@ def mesures_vent():
 
 
 def serie_kp():
+    """Deux séries : le Kp estimé minute par minute (quelques heures) et le Kp trihoraire (sept jours). Le second
+    tient lieu du premier pour toute heure que le premier ne couvre plus : aucun orage n'est perdu quand la collecte
+    est retardée, et l'effondrement, qui lit ce Kp, ne dépend pas de l'exactitude de GitHub."""
+    m, t3 = [], []
     try:
         j = lire_json(SWPC + "json/planetary_k_index_1m.json")
         s = [(instant(x["time_tag"]), nombre(x.get("estimated_kp")) if nombre(x.get("estimated_kp")) is not None else nombre(x.get("kp_index")))
              for x in j if isinstance(x, dict)]
-        return sorted((t, k) for t, k in s if k is not None), "kp-1m"
+        m = sorted((t, k) for t, k in s if k is not None)
     except Exception as e:
-        print("Kp minute indisponible, repli sur le Kp trihoraire :", e)
+        print("Kp minute indisponible :", e)
+    try:
         j = tableau(lire_json(SWPC + "products/noaa-planetary-k-index.json"))
         s = [(instant(x["time_tag"]), nombre(x.get("Kp") if "Kp" in x else x.get("kp"))) for x in j]
-        return sorted((t, k) for t, k in s if k is not None), "kp-3h"
+        t3 = sorted((t, k) for t, k in s if k is not None)
+    except Exception as e:
+        print("Kp trihoraire indisponible :", e)
+    return (m, t3), "kp-1m+3h"
+
+
+def kp_de_l_heure(Y, kp):
+    m, t3 = kp
+    dans = [(t, k) for t, k in m if Y <= t < Y + HEURE]
+    if dans:
+        return dans, "1m"
+    tranche = [(t, k) for t, k in t3 if t <= Y < t + timedelta(hours=3)]
+    return ([(Y, tranche[-1][1])], "3h") if tranche else ([], "absent")
 
 
 # ------------------------------------------------------------------ l'historique de fr.wikipedia
@@ -141,15 +175,32 @@ def heure(Y, vent, kp, sources):
         if c > n or (c == n and t < chef):
             chef, n = t, c
     r = lambda x: None if x is None else round(x, 2)
-    return {"v": 1, "heure": Y.strftime("%Y-%m-%dT%H"), "sources": sources,
+    kph, src = kp_de_l_heure(Y, kp)
+    return {"v": 1, "heure": Y.strftime("%Y-%m-%dT%H"), "sources": {**sources, "kp": src},
             "vent": [[s(t), r(v), r(n_), None if T is None else round(T), r(bt), r(by), r(bz)] for t, v, n_, T, bt, by, bz in vent if Y <= t < Y + HEURE],
-            "kp": [[s(t), r(k)] for t, k in kp if Y <= t < Y + HEURE],
+            "kp": [[s(t), r(k)] for t, k in kph],
             "modifs": lignes, "titres": titres, "chef": [chef, n],
             "collecte": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outil": f"collecter.py {VERSION}"}
 
 
 def chemin(depot, Y):
     return Path(depot) / "donnees" / Y.strftime("%Y-%m-%d") / Y.strftime("%H.json")
+
+
+def de_la_reedition(f):
+    """Un fichier d'heure de la réédition porte le champ « etat » (éventuellement nul) ; ceux de la première dérive non."""
+    try:
+        return "etat" in json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+
+
+def diagnostic(texte):
+    print("ARRÊT : " + texte, file=sys.stderr)
+    resume = os.environ.get("GITHUB_STEP_SUMMARY")
+    if resume:
+        with open(resume, "a", encoding="utf-8") as o:
+            o.write("## Collecte arrêtée : l'état du monde ne peut pas être repris\n\n" + texte + "\n")
 
 
 def main():
@@ -160,7 +211,22 @@ def main():
     derniere = now.replace(minute=0, second=0, microsecond=0) - HEURE          # dernière heure UTC achevée
     if now - (derniere + HEURE) < timedelta(minutes=3):                          # laisser à l'API le temps d'enregistrer la fin de l'heure
         derniere -= HEURE
-    a_faire = [derniere - k * HEURE for k in range(a.depuis_heures) if not chemin(a.depot, derniere - k * HEURE).exists()]
+    # l'état du monde est repris d'abord : s'il ne peut pas l'être, rien n'est écrit, ni heure, ni ménage
+    try:
+        monde = Monde(a.depot, now)
+    except MondeIncoherent as e:
+        diagnostic(str(e)); sys.exit(2)
+    for l in monde.journal:
+        print("monde :", l)
+    a_faire = []
+    for k in range(a.depuis_heures):
+        Y = derniere - k * HEURE
+        f = chemin(a.depot, Y)
+        if not f.exists():
+            a_faire.append(Y)
+        elif not de_la_reedition(f):
+            print(f"{Y:%Y-%m-%d %H} UTC : fichier d'une autre dérive, tenu pour absent et remplacé")
+            a_faire.append(Y)
     if a_faire:
         try:
             vent, src_vent = mesures_vent()
@@ -169,16 +235,24 @@ def main():
         try:
             kp, src_kp = serie_kp()
         except Exception as e:
-            print("Kp indisponible :", e); kp, src_kp = [], "absent"
+            print("Kp indisponible :", e); kp, src_kp = ([], []), "absent"
         for Y in sorted(a_faire):
-            # une heure rattrapée au-delà des 24 heures de mesures de vent est écrite sans vent : la page garde alors le dernier vent connu
+            # une heure rattrapée au-delà des 24 heures de mesures de vent est écrite sans vent : la page prend alors la
+            # dernière mesure des fichiers du dépôt (24 heures rejouées au plus), à défaut le vent calme
             try:
                 h = heure(Y, vent, kp, {"vent": src_vent, "kp": src_kp})
             except Exception as e:
                 print(f"{Y:%Y-%m-%d %H} UTC non collectée : {e}"); continue
-            f = chemin(a.depot, Y); f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-            print(f"{h['heure']} : {len(h['modifs'])} modifications, {len(h['vent'])} mesures de vent, {len(h['kp'])} Kp, tête « {h['chef'][0]} »")
+            h["etat"] = monde.heure(Y, h)
+            f = chemin(a.depot, Y)
+            texte = json.dumps(h, ensure_ascii=False, separators=(",", ":"))
+            ecrire_atomique(f, texte)
+            monde.fichier_ecrit(Y, f, texte.encode("utf-8"))
+            print(f"{h['heure']} : {len(h['modifs'])} modifications, {len(h['vent'])} mesures de vent, {len(h['kp'])} Kp ({h['sources']['kp']}), tête « {h['chef'][0]} »")
+        try:
+            monde.ecrire()
+        except MondeIncoherent as e:
+            diagnostic(str(e)); sys.exit(2)
     # ménage et index
     racine = Path(a.depot) / "donnees"; racine.mkdir(parents=True, exist_ok=True)
     limite = (now - timedelta(days=GARDE_JOURS)).strftime("%Y-%m-%d")
@@ -188,7 +262,7 @@ def main():
                 f.unlink()
             d.rmdir()
     heures = sorted(f"{d.name}T{f.stem}" for d in racine.iterdir() if d.is_dir() for f in d.glob("*.json"))
-    (racine / "index.json").write_text(json.dumps({"v": 1, "heures": heures}, separators=(",", ":")), encoding="utf-8")
+    ecrire_atomique(racine / "index.json", json.dumps({"v": 1, "heures": heures}, separators=(",", ":")))
     print(len(heures), "heures dans donnees/")
 
 

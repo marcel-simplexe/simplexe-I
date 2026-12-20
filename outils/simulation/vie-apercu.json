@@ -1,0 +1,61 @@
+{
+ "depart_historique": "1960-05-12",
+ "chutes": [
+  {
+   "jours": 427.5625,
+   "kp": 8.0,
+   "exige": 7.65,
+   "charge": 1.167,
+   "ere_jours": 427.6,
+   "sat": false
+  },
+  {
+   "jours": 1228.1875,
+   "kp": 8.33,
+   "exige": 7.62,
+   "charge": 1.243,
+   "ere_jours": 800.6,
+   "sat": false
+  },
+  {
+   "jours": 2471.4375,
+   "kp": 8.0,
+   "exige": 7.67,
+   "charge": 1.026,
+   "ere_jours": 1243.2,
+   "sat": false
+  },
+  {
+   "jours": 4386.8125,
+   "kp": 7.67,
+   "exige": 7.67,
+   "charge": 1.031,
+   "ere_jours": 1915.4,
+   "sat": false
+  },
+  {
+   "jours": 7526.6875,
+   "kp": 7.67,
+   "exige": 7.66,
+   "charge": 1.089,
+   "ere_jours": 3139.9,
+   "sat": false
+  },
+  {
+   "jours": 12338.5625,
+   "kp": 7.67,
+   "exige": 7.67,
+   "charge": 1.023,
+   "ere_jours": 4811.9,
+   "sat": false
+  },
+  {
+   "jours": 20032.5625,
+   "kp": 7.67,
+   "exige": 7.67,
+   "charge": 1.066,
+   "ere_jours": 7694.0,
+   "sat": false
+  }
+ ]
+}

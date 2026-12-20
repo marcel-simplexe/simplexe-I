@@ -1,0 +1,234 @@
+\documentclass{simplexe-piece}
+\oeuvre{Simplexe I}{}
+\piece{}{Réédition et archivage de la première dérive}
+\newcommand{\bouton}[1]{\fbox{\small\textsf{#1}}}
+\newcommand{\champ}[1]{\textsf{\small «~#1~»}}
+\newcommand{\voir}[1]{\par\smallskip\noindent\hspace*{1.2em}\begin{minipage}{12.8cm}{\small\itshape Vous devez voir~: #1}\end{minipage}\par\smallskip}
+\newcommand{\attention}[1]{\par\smallskip\noindent\hspace*{1.2em}\begin{minipage}{12.8cm}{\small\textbf{Attention.} #1}\end{minipage}\par\smallskip}
+\newcommand{\sinon}[1]{\par\smallskip\noindent\hspace*{1.2em}\begin{minipage}{12.8cm}{\small\textbf{Si ce n'est pas le cas.} #1}\end{minipage}\par\smallskip}
+\newcommand{\case}{\raisebox{-.1ex}{\framebox(7,7){}}}
+\newcommand{\fait}{\par\smallskip\noindent\hspace*{1.2em}{\small\case\enspace Étape faite}\par}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=.3\baselineskip}
+\begin{document}
+\pagedetitre
+\sloppy
+
+Ce mode opératoire met à jour, sur le site de GitHub, le dépôt de Simplexe I qui existe déjà~: la première dérive y est remplacée par la réédition (version 2.0.1). Le dépôt n'est ni supprimé ni recréé~: il garde son nom, son historique et l'adresse de sa page publique. Tout se fait dans le navigateur, à la souris et au copier-coller~; aucune commande n'est à écrire.
+
+Suivez les étapes dans l'ordre, sans en sauter, et cochez chacune une fois faite. Chaque étape dit ce que vous devez voir à la fin~; si ce n'est pas ce que vous voyez, arrêtez-vous et lisez le paragraphe «~Si ce n'est pas le cas~». Comptez trois quarts d'heure à une heure.
+
+\section{Le moment}
+Faites-le aujourd'hui si possible, et au plus tard le 20~décembre 2026 avant midi, heure de Paris. La réédition démarre le 21~décembre à midi, mais sa collecte doit avoir tourné avant~: elle reprend les trois jours précédents, et la NOAA ne garde le vent solaire qu'un jour. Faite plus tard, la mise à jour marche aussi~; seules les premières heures seront sans vent.
+
+\section{Quelques mots de GitHub}
+\begin{itemize}
+\item Le \emph{dépôt}~: le dossier de Simplexe I sur GitHub, avec tous ses fichiers. Sa page est \texttt{https://github.com/marcel-simplexe/simplexe-I}.
+\item Une \emph{branche}~: une version parallèle des fichiers. Le dépôt en a deux~: \texttt{main} (la page et tout le logiciel) et \texttt{archive} (le registre heure par heure de la première dérive).
+\item \bouton{Commit changes}~: le bouton vert qui enregistre une modification. Sur GitHub, rien n'est fait tant qu'on n'a pas cliqué dessus. Souvent, il faut cliquer deux fois~: une fois en haut à droite, puis une seconde fois dans la petite fenêtre qui s'ouvre.
+\item \bouton{Actions}~: l'onglet des tâches automatiques, qui tournent seules chaque heure et chaque nuit.
+\item Les boutons sont écrits ici en anglais, tels que GitHub les affiche, dans un cadre. Leur place peut un peu changer~; leur nom, rarement.
+\end{itemize}
+
+\section{Avant de commencer}
+\begin{enumerate}
+\item Prenez un ordinateur et le navigateur Chrome ou Edge. Évitez Safari~: il envoie mal les dossiers.
+\item Ouvrez \texttt{https://github.com}. En haut à droite, vous devez voir la petite image ronde de votre profil. Si vous voyez plutôt \bouton{Sign in}, cliquez dessus et connectez-vous avec le compte \texttt{marcel-simplexe}.
+\item Téléchargez le fichier \texttt{simplexe-i-2.0.1-lot.zip}, puis décompressez-le~: \textbf{sur Windows}, clic droit sur le fichier, \bouton{Extraire tout\ldots}, puis \bouton{Extraire}~; \textbf{sur Mac}, double-cliquez sur le fichier.
+\end{enumerate}
+\voir{un dossier \texttt{simplexe-i-2.0.1-lot}. Ouvrez-le~: il contient \texttt{0-mode-operatoire.pdf} (ce texte), et trois dossiers numérotés~: \texttt{1-a-envoyer}, \texttt{2-archives} et \texttt{3-a-copier}.}
+\fait
+
+\section{Étape 1 — Ouvrir le dépôt}
+\begin{enumerate}
+\item Dans la barre d'adresse du navigateur, tapez \texttt{github.com/marcel-simplexe/simplexe-I} et appuyez sur Entrée.
+\item Gardez cet onglet ouvert pendant toute la mise à jour. Pour revenir à la page d'accueil du dépôt à tout moment, cliquez sur le nom \texttt{simplexe-I}, en haut à gauche.
+\end{enumerate}
+\voir{une liste de dossiers et de fichiers~: \texttt{.github}, \texttt{donnees}, \texttt{epreuves}, \texttt{musique}, \texttt{origine}, \texttt{outils}, \texttt{pieces}, \texttt{LISEZMOI.md}, \texttt{index.html}. Au-dessus, une rangée d'onglets~: \bouton{Code}, \bouton{Issues}, \ldots, \bouton{Actions}, \ldots, \bouton{Settings}.}
+\fait
+
+\section{Étape 2 — Arrêter les tâches de la première dérive}
+Les deux tâches automatiques de la première dérive doivent être arrêtées avant toute autre chose. L'ordre compte~: le journal d'abord, car il rallume l'autre tâche s'il tourne encore.
+\begin{enumerate}
+\item Cliquez sur l'onglet \bouton{Actions}.
+\item Dans la colonne de gauche, cliquez sur \bouton{Journal d'exécution}.
+\item En haut à droite de la page, cliquez sur le bouton à trois points \bouton{\,\ldots\,}, puis sur \bouton{Disable workflow}.
+\item Dans la colonne de gauche, cliquez maintenant sur \bouton{Enregistrer l'heure}. De nouveau \bouton{\,\ldots\,} en haut à droite, puis \bouton{Disable workflow}.
+\item Dans la colonne de gauche, cliquez sur \bouton{All workflows}. Regardez la liste des lancements~: si l'un d'eux a un rond jaune qui tourne, attendez qu'il devienne une coche verte ou une croix rouge (rechargez la page de temps en temps avec la touche F5).
+\item Quand plus rien ne tourne, recliquez sur \bouton{Enregistrer l'heure} puis sur \bouton{Journal d'exécution}, pour vérifier qu'elles sont toujours arrêtées.
+\end{enumerate}
+\voir{en haut de la page de chacune des deux tâches, un bandeau qui dit \champ{This workflow was disabled manually}.}
+\sinon{si \bouton{Enregistrer l'heure} n'affiche plus ce bandeau, c'est que le journal l'a rallumée avant d'être arrêté~: refaites le point~4.}
+\attention{vous verrez aussi dans la liste une tâche \champ{pages build and deployment}~: c'est GitHub qui publie la page. N'y touchez pas.}
+\fait
+
+\section{Étape 3 — Mettre à part l'archive de la première dérive}
+On renomme la branche \texttt{archive}, pour que la réédition puisse avoir la sienne. Rien n'est effacé.
+\begin{enumerate}
+\item Cliquez sur l'onglet \bouton{Code}.
+\item Au-dessus de la liste des fichiers, à côté du bouton \bouton{main}, cliquez sur le lien \bouton{Branches} (une petite icône de branche suivie de «~2 Branches~»). Si vous ne le voyez pas~: cliquez sur \bouton{main}, puis, en bas du menu, sur \bouton{View all branches}.
+\item Sur la ligne de la branche \texttt{archive}, tout à droite, cliquez sur le bouton à trois points \bouton{\,\ldots\,} (ou sur l'icône en forme de crayon), puis sur \bouton{Rename branch}.
+\item Dans la case, effacez \texttt{archive} et tapez exactement~: \texttt{archive-premiere-derive} (sans accent, avec les tirets).
+\item Cliquez sur le bouton vert \bouton{Rename branch}.
+\end{enumerate}
+\voir{dans la liste des branches, \texttt{main} et \texttt{archive-premiere-derive}, et plus de branche \texttt{archive}.}
+\attention{ne supprimez aucune branche, jamais. La réédition créera sa propre branche \texttt{archive} toute seule, le 21~décembre.}
+\fait
+
+\section{Étape 4 — Supprimer le dossier donnees}
+Ce dossier contient les données de la première dérive. Elles restent dans l'historique du dépôt et dans l'archive~; la réédition recrée le dossier.
+\begin{enumerate}
+\item Revenez à la page d'accueil du dépôt (cliquez sur \texttt{simplexe-I} en haut à gauche).
+\item Dans la liste, cliquez sur le dossier \texttt{donnees}.
+\item En haut à droite de la liste des fichiers, cliquez sur le bouton à trois points \bouton{\,\ldots\,}, puis sur \bouton{Delete directory}.
+\item Une page montre la liste des fichiers qui vont être supprimés. Cliquez sur le bouton vert \bouton{Commit changes\ldots} en haut à droite.
+\item Une petite fenêtre s'ouvre. Laissez \champ{Commit directly to the main branch} coché, puis cliquez sur le bouton vert \bouton{Commit changes}.
+\end{enumerate}
+\voir{la page d'accueil du dépôt, sans le dossier \texttt{donnees}.}
+\fait
+
+\section{Étape 5 — Supprimer le dossier pieces/editions}
+\begin{enumerate}
+\item Sur la page d'accueil du dépôt, cliquez sur le dossier \texttt{pieces}, puis sur le dossier \texttt{editions}.
+\item Comme à l'étape~4~: \bouton{\,\ldots\,} en haut à droite, \bouton{Delete directory}, \bouton{Commit changes\ldots}, puis \bouton{Commit changes}.
+\end{enumerate}
+\voir{le dossier \texttt{pieces} sans le dossier \texttt{editions}.}
+\fait
+
+\section{Étape 6 — Supprimer deux fichiers}
+\begin{enumerate}
+\item Ouvrez le dossier \texttt{pieces}, puis cliquez sur le fichier \texttt{simplexe-i-III-journal.pdf}.
+\item En haut à droite, cliquez sur le bouton à trois points \bouton{\,\ldots\,}, puis sur \bouton{Delete file}. Puis \bouton{Commit changes\ldots} et \bouton{Commit changes}.
+\item Ouvrez de nouveau le dossier \texttt{pieces}, puis le dossier \texttt{sources}, puis le fichier \texttt{III-journal.tex}. De la même façon~: \bouton{\,\ldots\,}, \bouton{Delete file}, \bouton{Commit changes\ldots}, \bouton{Commit changes}.
+\end{enumerate}
+\voir{dans \texttt{pieces}, plus de fichier \texttt{simplexe-i-III-journal.pdf}~; dans \texttt{pieces/sources}, plus de fichier \texttt{III-journal.tex}.}
+\attention{ne supprimez rien d'autre~: les épreuves, l'image d'origine, les tirages et la musique restent tels quels.}
+\fait
+
+\section{Étape 7 — Envoyer les fichiers de la réédition}
+\begin{enumerate}
+\item Revenez à la page d'accueil du dépôt (cliquez sur \texttt{simplexe-I}). C'est important~: les fichiers arrivent dans le dossier que la page montre.
+\item Cliquez sur le bouton \bouton{Add file}, au-dessus de la liste des fichiers, puis sur \bouton{Upload files}.
+\item Une page s'ouvre avec un grand cadre \champ{Drag files here to add them to your repository}.
+\item Sur votre ordinateur, ouvrez le dossier \texttt{simplexe-i-2.0.1-lot}, puis le dossier \texttt{1-a-envoyer}. Sélectionnez tout ce qu'il contient~: Ctrl+A sur Windows, Cmd+A sur Mac.
+\item Faites glisser la sélection, en gardant le bouton de la souris enfoncé, jusque dans le grand cadre de la page GitHub, puis lâchez.
+\item Attendez que la liste des fichiers se remplisse sous le cadre et que plus aucune barre de progression ne bouge (une minute environ).
+\item En bas de la page, dans la case \champ{Add files via upload}, tapez \texttt{Réédition 2.0.1}.
+\item Vérifiez que \champ{Commit directly to the main branch} est coché, puis cliquez sur le bouton vert \bouton{Commit changes}.
+\end{enumerate}
+\voir{la page d'accueil du dépôt, avec en plus les dossiers \texttt{donnees} et \texttt{monde} et le fichier \texttt{CLAUDE.md}. Cliquez sur \texttt{index.html}~: vers le haut du texte, la ligne \texttt{const VERSION\_APP = "2.0.1";}.}
+\sinon{si les fichiers sont arrivés en vrac à la racine, sans leurs dossiers (par exemple \texttt{monde.py} à côté de \texttt{index.html}), le navigateur n'a pas transmis les dossiers. Écrivez au créateur de logiciels avant d'aller plus loin~; ne supprimez rien.}
+\fait
+
+\section{Étape 8 — Envoyer l'archive de la première dérive}
+\begin{enumerate}
+\item Revenez à la page d'accueil du dépôt, puis \bouton{Add file} et \bouton{Upload files}.
+\item Sur votre ordinateur, ouvrez le dossier \texttt{2-archives}. Il contient un seul dossier, \texttt{archives}. Faites glisser ce dossier \texttt{archives} lui-même dans le cadre de la page.
+\item Attendez que les six fichiers soient chargés~: c'est plus long (environ 75~Mo), laissez une à trois minutes.
+\item Tapez \texttt{Archive de la première dérive} dans la case, puis \bouton{Commit changes}.
+\end{enumerate}
+\voir{un dossier \texttt{archives} sur la page d'accueil~; dedans, \texttt{LISEZMOI.md} et cinq fichiers, de \texttt{simplexe-i-premiere-derive-1.zip} à \texttt{simplexe-i-premiere-derive-5.zip}.}
+\fait
+
+\section{Étape 9 — Les tâches automatiques et deux fichiers cachés}
+Les fichiers dont le nom commence par un point sont cachés par l'ordinateur et partent mal. On les écrit donc directement sur le site, par copier-coller, depuis le dossier \texttt{3-a-copier}. Pour chaque fichier \texttt{.txt}~: double-cliquez dessus, il s'ouvre dans le Bloc-notes (Windows) ou TextEdit (Mac)~; sélectionnez tout (Ctrl+A ou Cmd+A), copiez (Ctrl+C ou Cmd+C).
+
+\subsection{9.1 La tâche horaire}
+\begin{enumerate}
+\item Sur la page d'accueil du dépôt, cliquez sur le dossier \texttt{.github}, puis sur \texttt{workflows}, puis sur le fichier \texttt{enregistrer.yml}.
+\item En haut à droite du texte, cliquez sur l'icône en forme de crayon (\bouton{Edit this file}).
+\item Cliquez dans le texte, sélectionnez tout (Ctrl+A ou Cmd+A) et effacez-le (touche Suppr ou Retour arrière).
+\item Copiez tout le texte de \texttt{3-a-copier/enregistrer.yml.txt} et collez-le (Ctrl+V ou Cmd+V).
+\item Cliquez sur le bouton vert \bouton{Commit changes\ldots} en haut à droite, puis sur \bouton{Commit changes}.
+\end{enumerate}
+\voir{le fichier \texttt{enregistrer.yml}, dont les premières lignes parlent de \texttt{archive-premiere-derive}.}
+
+\subsection{9.2 Le journal}
+Même chose avec le fichier \texttt{.github/workflows/journal.yml} et le texte de \texttt{3-a-copier/journal.yml.txt}.
+
+\subsection{9.3 La tâche des origines (un fichier nouveau)}
+\begin{enumerate}
+\item Revenez à la page d'accueil du dépôt. Cliquez sur \bouton{Add file}, puis sur \bouton{Create new file}.
+\item En haut, dans la case \champ{Name your file\ldots}, tapez exactement~: \texttt{.github/workflows/origine.yml}. À chaque barre oblique, GitHub transforme ce que vous avez tapé en dossier~: c'est normal.
+\item Cliquez dans la grande zone vide en dessous, et collez le texte de \texttt{3-a-copier/origine.yml.txt}.
+\item \bouton{Commit changes\ldots}, puis \bouton{Commit changes}.
+\end{enumerate}
+
+\subsection{9.4 Le réglage de Claude Code}
+Comme au 9.3~: \bouton{Add file}, \bouton{Create new file}, nom \texttt{.claude/settings.json}, texte de \texttt{3-a-copier/settings.json.txt}, puis \bouton{Commit changes\ldots} et \bouton{Commit changes}. Ce petit fichier empêche que des liens de session soient inscrits dans le dépôt.
+
+\subsection{9.5 Le fichier .gitignore}
+Comme au 9.3~: nom \texttt{.gitignore} (avec le point au début), texte de \texttt{3-a-copier/gitignore.txt}.
+
+\voir{dans \texttt{.github/workflows}, trois fichiers~: \texttt{enregistrer.yml}, \texttt{journal.yml}, \texttt{origine.yml}~; à la racine du dépôt, un dossier \texttt{.claude} et un fichier \texttt{.gitignore}.}
+\sinon{un nom mal tapé (par exemple terminé par \texttt{.txt}) se corrige~: ouvrez le fichier, cliquez sur le crayon, corrigez le nom dans la case du haut, puis \bouton{Commit changes\ldots} et \bouton{Commit changes}.}
+\fait
+
+\section{Étape 10 — Vérifier la date de lancement}
+\begin{enumerate}
+\item Sur la page d'accueil du dépôt, cliquez sur \texttt{index.html}.
+\item Appuyez sur Ctrl+F (Cmd+F sur Mac) et cherchez \texttt{const ORIGINE}.
+\end{enumerate}
+\voir{\texttt{const ORIGINE = Date.parse("2026-12-21T11:00:00Z");}, c'est-à-dire le 21~décembre 2026 à midi, heure de Paris.}
+\attention{ne changez rien ici sans en avoir décidé. Après l'étape~12, cette date ne peut plus être changée~: la collecte s'arrêterait en erreur jusqu'à ce qu'on la remette.}
+\fait
+
+\section{Étape 11 — Vérifier deux réglages}
+\begin{enumerate}
+\item Cliquez sur l'onglet \bouton{Settings} (roue dentée, tout à droite des onglets), puis, dans la colonne de gauche, sur \bouton{Pages}. Il doit être écrit \champ{Deploy from a branch}, avec la branche \bouton{main} et le dossier \bouton{/ (root)}. Ne changez rien.
+\item Toujours dans la colonne de gauche, cliquez sur \bouton{Actions}, puis \bouton{General}. Descendez tout en bas, jusqu'à \champ{Workflow permissions}~: \champ{Read and write permissions} doit être choisi. Sinon, choisissez-le et cliquez sur \bouton{Save}.
+\end{enumerate}
+\fait
+
+\section{Étape 12 — Rallumer les tâches et lancer la première collecte}
+\begin{enumerate}
+\item Cliquez sur l'onglet \bouton{Actions}.
+\item Dans la colonne de gauche, cliquez sur \bouton{Enregistrer l'heure}. Dans le bandeau du haut, cliquez sur \bouton{Enable workflow}.
+\item Faites de même pour \bouton{Journal d'exécution}. La troisième tâche, \bouton{Origine d'une ère}, est nouvelle et déjà allumée.
+\item Recliquez sur \bouton{Enregistrer l'heure}. À droite, cliquez sur \bouton{Run workflow}~; un petit menu s'ouvre~: cliquez sur le bouton vert \bouton{Run workflow}.
+\item Une ligne apparaît (rechargez la page avec F5 si besoin), avec un rond jaune qui tourne. Attendez qu'il devienne une coche verte~: deux à cinq minutes.
+\end{enumerate}
+\voir{une coche verte. Dans l'onglet \bouton{Code}, le dossier \texttt{donnees} contient des dossiers datés (les trois derniers jours)~; le dossier \texttt{monde} contient \texttt{etat.json} et un dossier \texttt{charge}.}
+\sinon{une croix rouge~: cliquez sur la ligne. En haut de la page qui s'ouvre, un résumé dit ce qui s'est passé. «~Collecte arrêtée~» donne la raison~; «~la branche archive contient des lignes mais pas de derive.json~» veut dire que l'étape~3 n'a pas été faite~: faites-la, puis refaites le point~4. Dans tous les cas, rien n'a été abîmé~: notez le message et écrivez au créateur de logiciels si vous ne comprenez pas.}
+\fait
+
+\section{Étape 13 — Contrôle final}
+\begin{itemize}
+\item[\case] \bouton{Settings}, \bouton{Pages}~: en haut, \champ{Your site is live at}, suivi de l'adresse habituelle de la page. Cliquez sur \bouton{Visit site}.
+\item[\case] La page s'ouvre~: jusqu'au 21~décembre à midi, elle montre l'image d'origine seule, avec en bas à droite le titre pâle \texttt{simplexe-I} et le mot \texttt{doc}. L'onglet du navigateur s'appelle \texttt{Simplexe I}. (Si l'ancienne page s'affiche encore, attendez cinq minutes et rechargez.)
+\item[\case] Un clic sur l'image donne la musique~; un second la retire.
+\item[\case] Un clic sur \texttt{doc} télécharge le paquet des pièces écrites.
+\item[\case] Dans \bouton{Actions}, les trois tâches sont allumées.
+\item[\case] Dans \bouton{Code}, \bouton{Branches}~: \texttt{main} et \texttt{archive-premiere-derive} (et pas encore de branche \texttt{archive}).
+\end{itemize}
+
+\section{Ce qui se passe ensuite, tout seul}
+\begin{itemize}
+\item Chaque heure, une coche verte s'ajoute dans \bouton{Actions}~: la collecte dépose l'heure écoulée.
+\item Le 21~décembre à midi, heure de Paris, la dérive commence. Peu après 13~heures, une nouvelle branche \texttt{archive} apparaît~: c'est l'archive de la réédition.
+\item La nuit du 21 au 22~décembre, la première édition du journal paraît dans \texttt{pieces}~; le paquet de \texttt{doc} la contient ensuite.
+\item Vous n'avez plus rien à faire. Aucun effondrement n'est possible avant un an.
+\end{itemize}
+
+\section{Si quelque chose ne va pas}
+{\small
+\begin{longtable}{@{}L{4.6cm}L{8.8cm}@{}}
+\toprule
+Ce que vous voyez & Ce qu'il faut faire \\
+\midrule
+\endhead
+Pas de bouton \bouton{Add file}, \bouton{Settings} ou \bouton{Disable workflow} & Vous n'êtes pas connecté avec le compte \texttt{marcel-simplexe}~: vérifiez l'image de profil en haut à droite. \\
+GitHub refuse un envoi et parle de trop nombreux fichiers & Rechargez la page et recommencez l'étape~: chaque dossier numéroté contient moins de cent fichiers. \\
+Un envoi reste bloqué & Rechargez la page et recommencez la même étape~: renvoyer un fichier identique ne fait aucun dégât. \\
+Une branche \texttt{archive} est apparue avant le 21~décembre & Une ancienne tâche a tourné après l'étape~3. Ne la supprimez pas~: renommez-la \texttt{archive-premiere-derive-suite} (comme à l'étape~3), et vérifiez que les tâches sont bien arrêtées avant l'étape~12. \\
+La page publique reste noire après le 21~décembre & Elle attend ses données sans rien inventer et réessaie chaque minute. Vérifiez dans \bouton{Actions} que les coches vertes continuent. \\
+Les tâches s'arrêtent après deux mois & \bouton{Actions}, la tâche, \bouton{Enable workflow}. Le journal les rallume normalement tout seul. \\
+\bottomrule
+\end{longtable}}
+
+\section{Ce qu'il ne faut jamais faire}
+\begin{itemize}
+\item Supprimer le dépôt, une branche, ou un fichier du dossier \texttt{archives}.
+\item Changer la date \texttt{ORIGINE} après l'étape~12.
+\item Modifier à la main \texttt{donnees}, \texttt{monde}, \texttt{origine/ere-NN.jpg}, ou les branches \texttt{archive} et \texttt{archive-premiere-derive}~: seules les tâches y écrivent.
+\end{itemize}
+\end{document}

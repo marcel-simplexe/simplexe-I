@@ -11,7 +11,7 @@
 \pagedetitre
 \sloppy
 
-Ce mode opératoire installe Simplexe I dans un dépôt GitHub qui existe déjà, avec un compte qui existe déjà. Tout se fait dans le navigateur, sur le site de GitHub~: rien à installer, aucune commande à écrire. À la fin, le logiciel a une adresse publique et tourne seul~: chaque heure, il relève ses données, et chaque jour, il fait paraître son journal. Comptez une heure la première fois~; l'essentiel du temps se passe à attendre que les fichiers montent.
+Ce mode opératoire installe Simplexe I (version 2.0.1) dans un dépôt GitHub neuf, sur un compte qui existe déjà. Pour remplacer la première dérive par la réédition dans le dépôt où elle tourne, ce n'est pas ce texte qu'il faut suivre, mais le mode opératoire «~Réédition et archivage de la première dérive~». Tout se fait dans le navigateur, sur le site de GitHub~: rien à installer, aucune commande à écrire. À la fin, le logiciel a une adresse publique et tourne seul~: chaque heure, il relève ses données, et chaque jour, il fait paraître son journal. Comptez une heure la première fois~; l'essentiel du temps se passe à attendre que les fichiers montent.
 
 Dans ce texte, \texttt{VOTRE-COMPTE} désigne votre nom d'utilisateur GitHub et \texttt{VOTRE-DEPOT} le nom du dépôt. Remplacez-les par les vôtres. Les écrans de GitHub sont en anglais~: les boutons sont écrits ici tels qu'ils apparaissent, encadrés, par exemple \bouton{Settings}. Leur place exacte peut légèrement changer d'une version de GitHub à l'autre~; leur nom, rarement.
 
@@ -21,26 +21,26 @@ Dans ce texte, \texttt{VOTRE-COMPTE} désigne votre nom d'utilisateur GitHub et 
 \item Le navigateur Chrome, Edge ou Firefox. Évitez Safari~: il envoie mal les dossiers.
 \item Votre compte GitHub, ouvert dans le navigateur (votre image de profil est en haut à droite de \texttt{https://github.com}).
 \item Le dépôt, déjà créé sur ce compte.
-\item Le fichier \texttt{simplexe-i-televersement.zip} (73~Mo).
+\item Le fichier \texttt{simplexe-i-2.0.1-depot.zip} (environ 150~Mo), qui contient le dépôt entier.
 \end{itemize}
 
-\section{Pourquoi des lots}
-Le site de GitHub n'accepte pas plus de cent fichiers par envoi. Simplexe I en compte un peu plus de mille, surtout des images. Le paquet les a donc rangés en douze lots, chacun de cent fichiers au plus~: vous les enverrez l'un après l'autre, toujours de la même façon. Deux petits fichiers, les tâches automatiques, se créent à part (étape~6).
+\section{Pourquoi des envois successifs}
+Le site de GitHub n'accepte pas plus de cent fichiers par envoi, ni de fichier de plus de 25~Mo. Simplexe I compte un peu plus de douze cents fichiers, surtout des images, dont aucun ne dépasse 25~Mo. Vous les enverrez donc en quatorze envois, chacun de cent fichiers au plus, toujours de la même façon. Les dossiers dont le nom commence par un point (\texttt{.github}, \texttt{.claude}) se créent à part (étape~6).
 
-\section{Étape 1 — Décompresser le paquet}
+\section{Étape 1 — Décompresser le dépôt}
 \begin{enumerate}
-\item Retrouvez \texttt{simplexe-i-televersement.zip} dans votre dossier \emph{Téléchargements}.
+\item Retrouvez \texttt{simplexe-i-2.0.1-depot.zip} dans votre dossier \emph{Téléchargements}.
 \item \textbf{Sur Windows~:} clic droit sur le fichier, puis \bouton{Extraire tout\ldots}, puis \bouton{Extraire}. \textbf{Sur Mac~:} double-cliquez sur le fichier.
 \end{enumerate}
-\voir{un dossier \texttt{simplexe-i-televersement}, qui contient douze dossiers \texttt{lot-01} à \texttt{lot-12} et un dossier \texttt{taches}.}
-\attention{ne renommez et ne déplacez rien à l'intérieur des lots~: les noms des dossiers qu'ils contiennent sont ceux que le logiciel attend.}
+\voir{un dossier \texttt{simplexe-i-2.0.1}, qui contient \texttt{index.html}, \texttt{LISEZMOI.md}, \texttt{CLAUDE.md} et les dossiers \texttt{archives}, \texttt{donnees}, \texttt{epreuves}, \texttt{monde}, \texttt{musique}, \texttt{origine}, \texttt{outils} et \texttt{pieces}.}
+\attention{ne renommez et ne déplacez rien~: les noms des dossiers sont ceux que le logiciel attend.}
 
 \section{Étape 2 — Vérifier le dépôt}
 \begin{enumerate}
 \item Allez sur \texttt{https://github.com/VOTRE-COMPTE/VOTRE-DEPOT}.
 \item À côté du nom du dépôt, en haut, une petite étiquette dit \champ{Public} ou \champ{Private}. Il faut \champ{Public}~: la page publique est gratuite pour un dépôt public seulement. Si elle dit \champ{Private}~: onglet \bouton{Settings}, rubrique \bouton{General}, tout en bas, partie \champ{Danger Zone}, bouton \bouton{Change visibility}, puis \bouton{Change to public}, et confirmez.
 \item Au-dessus de la liste des fichiers, un bouton indique la branche, en principe \bouton{main}. Si c'est \bouton{master}, retenez-le~: vous choisirez \bouton{master} partout où ce texte dit \bouton{main}.
-\item Si le dépôt contient déjà des fichiers (par exemple un \texttt{README.md} créé avec lui, ou une installation précédente), laissez-les~: les fichiers envoyés remplaceront ceux qui portent le même nom. Une seule précaution~: s'il existe un dossier \texttt{.github}, ouvrez-le, puis \texttt{workflows}, et supprimez toute tâche dont le nom n'est ni \texttt{enregistrer.yml} ni \texttt{journal.yml} (cliquez sur le fichier, puis sur \bouton{\,\ldots\,} en haut à droite, \bouton{Delete file}, puis \bouton{Commit changes}).
+\item Si le dépôt contient déjà des fichiers (par exemple un \texttt{README.md} créé avec lui, ou une installation précédente), laissez-les~: les fichiers envoyés remplaceront ceux qui portent le même nom. Une seule précaution~: s'il existe un dossier \texttt{.github}, ouvrez-le, puis \texttt{workflows}, et supprimez toute tâche dont le nom n'est ni \texttt{enregistrer.yml}, ni \texttt{journal.yml}, ni \texttt{origine.yml} (cliquez sur le fichier, puis sur \bouton{\,\ldots\,} en haut à droite, \bouton{Delete file}, puis \bouton{Commit changes}).
 \end{enumerate}
 
 \section{Étape 3 — Signer du seul nom de Marcel Simplexe}
@@ -52,66 +52,55 @@ Chaque envoi fait depuis le site porte le nom affiché de votre compte et une ad
 \end{enumerate}
 \attention{votre nom d'utilisateur fait partie de l'adresse publique et se voit partout. S'il contient votre nom civil, changez-le avant d'aller plus loin~: même page \bouton{Settings}, rubrique \bouton{Account}, bouton \bouton{Change username}.}
 
-\section{Étape 4 — Envoyer le lot 1}
+\section{Étape 4 — Le premier envoi}
 \begin{enumerate}
 \item Revenez sur la page du dépôt (\texttt{https://github.com/VOTRE-COMPTE/VOTRE-DEPOT}).
 \item Au-dessus de la liste des fichiers, cliquez sur \bouton{Add file}, puis sur \bouton{Upload files}. Si le dépôt est vide, cliquez plutôt sur le lien \bouton{uploading an existing file} au milieu de la page.
-\item Une page s'ouvre avec un grand cadre \champ{Drag files here to add them to your repository}.
-\item Sur votre ordinateur, ouvrez le dossier \texttt{lot-01}. Sélectionnez tout ce qu'il contient~: Ctrl+A sur Windows, Cmd+A sur Mac.
-\item Faites glisser la sélection, en gardant le bouton de la souris enfoncé, jusque dans le grand cadre de la page GitHub, puis lâchez.
-\item Attendez que la liste des fichiers se remplisse et que plus aucune barre de progression ne bouge.
-\item En bas, dans la case \champ{Add files via upload}, écrivez \texttt{Lot 1}.
-\item Vérifiez que \champ{Commit directly to the main branch} est coché.
-\item Cliquez sur le bouton vert \bouton{Commit changes}.
+\item Sur votre ordinateur, ouvrez le dossier \texttt{simplexe-i-2.0.1}. Sélectionnez \texttt{index.html}, \texttt{LISEZMOI.md}, \texttt{CLAUDE.md} et les dossiers \texttt{donnees}, \texttt{monde}, \texttt{musique}, \texttt{outils} et \texttt{pieces}~: rien d'autre.
+\item Faites glisser la sélection, en gardant le bouton de la souris enfoncé, jusque dans le grand cadre de la page GitHub, puis lâchez. Attendez que plus aucune barre de progression ne bouge.
+\item En bas, dans la case \champ{Add files via upload}, écrivez \texttt{Envoi 1}. Vérifiez que \champ{Commit directly to the main branch} est coché, puis cliquez sur \bouton{Commit changes}.
 \end{enumerate}
-\voir{la page du dépôt, avec les dossiers \texttt{musique}, \texttt{origine}, \texttt{outils}, \texttt{pieces} et les fichiers \texttt{index.html} et \texttt{LISEZMOI.md}. Des dossiers, et non une longue liste de fichiers en vrac.}
+\voir{la page du dépôt, avec les dossiers \texttt{donnees}, \texttt{monde}, \texttt{musique}, \texttt{outils}, \texttt{pieces} et les fichiers \texttt{index.html}, \texttt{LISEZMOI.md} et \texttt{CLAUDE.md}. Des dossiers, et non une longue liste de fichiers en vrac.}
 \attention{si les fichiers sont arrivés en vrac, sans leurs dossiers, le navigateur n'a pas transmis les dossiers. Changez de navigateur (Chrome ou Edge) et refaites cette étape.}
 
-\section{Étape 5 — Envoyer les lots 2 à 12}
-Pour chaque lot, recommencez l'étape~4 avec le dossier suivant~: revenez à la page du dépôt (cliquez sur son nom en haut), \bouton{Add file}, \bouton{Upload files}, ouvrez le dossier du lot, sélectionnez tout, glissez, attendez, écrivez le numéro du lot, \bouton{Commit changes}. Cochez au fur et à mesure~:
+\section{Étape 5 — Les envois 2 à 14}
+Un envoi arrive dans le dossier que la page GitHub montre au moment où vous cliquez sur \bouton{Add file}. Pour créer un dossier qui n'existe pas encore sur GitHub, on glisse un dossier de l'ordinateur~; pour remplir un dossier qui existe déjà, on l'ouvre d'abord sur GitHub, puis on glisse les fichiers. Pour sélectionner cent images d'affilée, cliquez sur la première, puis, la touche Maj enfoncée, sur la dernière. Cochez au fur et à mesure~:
 
 \medskip
 {\small
-\begin{longtable}{@{}L{1.4cm}L{6.4cm}L{3.6cm}C{1.2cm}@{}}
+\begin{longtable}{@{}C{1.2cm}L{9.1cm}C{1.4cm}C{1.0cm}@{}}
 \toprule
-Lot & Ce qu'il contient & Taille & Fait \\
+Envoi & Ce qu'il faut faire & Fichiers & Fait \\
 \midrule
 \endhead
-1 & la page, la musique, l'origine, les outils, les pièces & 29 fichiers, 1,7~Mo & \case \\
-2 & les cent tirages de l'origine & 100 fichiers, 28~Mo & \case \\
-3 & épreuves 0001 à 0100 & 100 fichiers, 4,5~Mo & \case \\
-4 & épreuves 0101 à 0200 & 100 fichiers, 4,4~Mo & \case \\
-5 & épreuves 0201 à 0300 & 100 fichiers, 4,4~Mo & \case \\
-6 & épreuves 0301 à 0400 & 100 fichiers, 4,5~Mo & \case \\
-7 & épreuves 0401 à 0500 & 100 fichiers, 4,4~Mo & \case \\
-8 & épreuves 0501 à 0600 & 100 fichiers, 4,5~Mo & \case \\
-9 & épreuves 0601 à 0700 & 100 fichiers, 4,5~Mo & \case \\
-10 & épreuves 0701 à 0800 & 100 fichiers, 4,4~Mo & \case \\
-11 & épreuves 0801 à 0900 & 100 fichiers, 4,4~Mo & \case \\
-12 & épreuves 0901 à 1000 & 100 fichiers, 4,4~Mo & \case \\
+2 & Depuis la racine du dépôt sur GitHub, glissez le dossier \texttt{archives}. & 6 & \case \\
+3 & Sur l'ordinateur, faites un dossier nommé \texttt{origine} hors du dépôt décompressé, copiez-y \texttt{origine.jpg} et \texttt{manifeste.json}~; depuis la racine sur GitHub, glissez ce dossier. & 2 & \case \\
+4 & Ouvrez \texttt{origine} sur GitHub, puis glissez le dossier \texttt{origine/tirages} de l'ordinateur. & 100 & \case \\
+5 & Faites de même un dossier nommé \texttt{epreuves} hors du dépôt décompressé, copiez-y \texttt{0001.jpg} à \texttt{0100.jpg}~; depuis la racine sur GitHub, glissez ce dossier. & 100 & \case \\
+6 à 14 & Ouvrez \texttt{epreuves} sur GitHub, puis glissez les images suivantes, cent par cent~: \texttt{0101} à \texttt{0200}, \ldots, \texttt{0901} à \texttt{1000}. & 100 chacun & \case \\
 \bottomrule
 \end{longtable}}
-\attention{n'envoyez jamais deux lots à la fois~: au-delà de cent fichiers, GitHub refuse tout l'envoi. Le lot~2 est le plus lourd~: laissez-lui une ou deux minutes avant de cliquer sur \bouton{Commit changes}.}
-\voir{à la fin, en ouvrant le dossier \texttt{epreuves}, mille images, de \texttt{0001.jpg} à \texttt{1000.jpg}~; dans \texttt{origine}, un dossier \texttt{tirages} de cent images.}
+\attention{n'envoyez jamais plus de cent fichiers à la fois~: au-delà, GitHub refuse tout l'envoi. Les envois 4 à 14 sont lourds~: laissez-leur une ou deux minutes avant de cliquer sur \bouton{Commit changes}.}
+\voir{à la fin, en ouvrant le dossier \texttt{epreuves}, mille images, de \texttt{0001.jpg} à \texttt{1000.jpg}~; dans \texttt{origine}, \texttt{origine.jpg}, \texttt{manifeste.json} et un dossier \texttt{tirages} de cent images~; dans \texttt{archives}, six fichiers.}
 
-\section{Étape 6 — Créer les deux tâches automatiques}
-Les tâches automatiques doivent se trouver dans un dossier dont le nom commence par un point, \texttt{.github}, que les ordinateurs cachent souvent. Plutôt que de l'envoyer, on crée les deux fichiers directement sur le site, en copiant leur texte.
+\section{Étape 6 — Créer les trois tâches automatiques et le réglage de Claude Code}
+Les tâches automatiques doivent se trouver dans un dossier dont le nom commence par un point, \texttt{.github}, que les ordinateurs cachent souvent. Plutôt que de l'envoyer, on crée les fichiers directement sur le site, en copiant leur texte. Sur Mac, pour voir les fichiers cachés du dossier décompressé, appuyez sur Cmd+Maj+. (point) dans le Finder.
 
 \subsection{La collecte horaire}
 \begin{enumerate}
 \item Sur la page du dépôt, cliquez sur \bouton{Add file}, puis sur \bouton{Create new file}.
 \item En haut, dans la case du nom (\champ{Name your file\ldots}), tapez exactement~: \texttt{.github/workflows/enregistrer.yml}. À chaque barre oblique, GitHub transforme ce que vous venez de taper en dossier~: c'est normal.
-\item Sur votre ordinateur, dans le dossier \texttt{taches}, ouvrez \texttt{enregistrer.yml.txt}~: double-clic~; il s'ouvre dans le Bloc-notes (Windows) ou TextEdit (Mac).
+\item Sur votre ordinateur, ouvrez le fichier \texttt{.github/workflows/enregistrer.yml} du dossier décompressé avec le Bloc-notes (Windows) ou TextEdit (Mac).
 \item Sélectionnez tout le texte (Ctrl+A, ou Cmd+A), puis copiez-le (Ctrl+C, ou Cmd+C).
 \item Revenez sur GitHub, cliquez dans la grande zone vide sous le nom, et collez (Ctrl+V, ou Cmd+V).
 \item Cliquez sur le bouton vert \bouton{Commit changes\ldots}, puis de nouveau sur \bouton{Commit changes}.
 \end{enumerate}
 
-\subsection{Le journal d'exécution}
-Recommencez avec le second fichier~: nom \texttt{.github/workflows/journal.yml}, texte copié depuis \texttt{taches/journal.yml.txt}.
+\subsection{Le journal d'exécution, l'origine d'une ère, le réglage de Claude Code}
+Recommencez avec \texttt{.github/workflows/journal.yml}, puis \texttt{.github/workflows/origine.yml}, puis \texttt{.claude/settings.json} (qui empêche Claude Code d'inscrire un lien de session dans les commits), chacun avec le texte du fichier de même nom.
 
-\voir{sur la page du dépôt, un dossier \texttt{.github}~; dedans, \texttt{workflows}, avec \texttt{enregistrer.yml} et \texttt{journal.yml}.}
-\attention{le nom doit commencer par le point et finir par \texttt{.yml}, sans \texttt{.txt}. Un nom mal tapé se corrige~: ouvrez le fichier, cliquez sur le crayon (\bouton{Edit this file}), corrigez le nom en haut, puis \bouton{Commit changes}.}
+\voir{sur la page du dépôt, un dossier \texttt{.github}~; dedans, \texttt{workflows}, avec \texttt{enregistrer.yml}, \texttt{journal.yml} et \texttt{origine.yml}~; et un dossier \texttt{.claude}.}
+\attention{le nom doit commencer par le point et finir par \texttt{.yml} (ou \texttt{.json}). Un nom mal tapé se corrige~: ouvrez le fichier, cliquez sur le crayon (\bouton{Edit this file}), corrigez le nom en haut, puis \bouton{Commit changes}.}
 
 \section{Étape 7 — Allumer la page publique (GitHub Pages)}
 \begin{enumerate}
@@ -125,7 +114,7 @@ Recommencez avec le second fichier~: nom \texttt{.github/workflows/journal.yml},
 \voir{en haut, un encadré qui commence par \champ{Your site is live at}, suivi de l'adresse \fichier{https://VOTRE-COMPTE.github.io/VOTRE-DEPOT/}, et un bouton \bouton{Visit site}.}
 
 \section{Étape 8 — Autoriser les tâches automatiques à écrire}
-La collecte horaire et le journal d'exécution déposent des fichiers dans le dépôt. Il faut le leur permettre.
+La collecte horaire, le journal d'exécution et le rendu des origines déposent des fichiers dans le dépôt. Il faut le leur permettre.
 \begin{enumerate}
 \item Toujours dans \bouton{Settings}, colonne de gauche, cliquez sur \bouton{Actions}, puis sur \bouton{General}.
 \item Descendez tout en bas, jusqu'à \champ{Workflow permissions}.
@@ -142,33 +131,32 @@ La collecte horaire et le journal d'exécution déposent des fichiers dans le d�
 \item À droite, cliquez sur \bouton{Run workflow}, puis sur le bouton vert \bouton{Run workflow} qui apparaît.
 \item Une ligne apparaît avec un rond jaune qui tourne. Attendez qu'il devienne une coche verte (quelques minutes~: la collecte rattrape les heures des trois derniers jours que les services publics couvrent encore).
 \end{enumerate}
-\voir{une coche verte. Dans l'onglet \bouton{Code}, un dossier \texttt{donnees} est apparu~; et dans le menu des branches (\bouton{main}), une seconde branche \texttt{archive} est apparue.}
-\attention{une croix rouge signifie un échec. Cliquez sur la ligne, puis sur l'étape marquée d'une croix pour lire le message. Le plus souvent, l'étape~8 a été oubliée~: faites-la, puis relancez.}
+\voir{une coche verte. Dans l'onglet \bouton{Code}, le dossier \texttt{donnees} s'est rempli d'heures, et le dossier \texttt{monde} contient \texttt{etat.json} et un dossier \texttt{charge}. La branche \texttt{archive} n'apparaît qu'au premier tirage après la date de lancement.}
+\attention{une croix rouge signifie un échec. Cliquez sur la ligne et lisez le résumé, ou l'étape marquée d'une croix. Le plus souvent, l'étape~8 a été oubliée~: faites-la, puis relancez. «~Collecte arrêtée~» signale un état du monde qui ne peut pas être repris~: rien n'a été écrit, et le diagnostic dit pourquoi.}
 
 \section{Étape 10 — Regarder le logiciel}
 \begin{enumerate}
 \item Ouvrez \texttt{https://VOTRE-COMPTE.github.io/VOTRE-DEPOT/}.
 \item L'image paraît en quelques secondes. Elle n'a pas d'autre texte que \texttt{simplexe-I} et \texttt{doc}, en bas à droite.
-\item Cliquez une fois sur l'image~: la musique commence. Cliquez encore~: elle s'arrête. Double-cliquez~: plein écran.
+\item Cliquez une fois sur l'image~: la musique commence. Cliquez encore~: elle s'arrête. La page n'a pas d'autre geste.
 \item Cliquez sur \texttt{doc}~: le paquet des pièces écrites se télécharge.
 \end{enumerate}
-\attention{pendant les deux premiers jours, le logiciel n'a pas encore de données d'avant-hier~: il joue les heures déjà collectées de la veille ou du jour même. C'est prévu.}
+\attention{avant la date de lancement, la page montre l'image d'origine seule~: c'est prévu. Après, si les données ne répondent pas, elle reste dans la nuit, sans rien inventer, et réessaie chaque minute.}
 
-\section{Étape facultative — Faire partir la dérive du jour de la publication}
-La dérive part d'une date inscrite dans la page (le 7~décembre 2026 à midi, heure de Paris). Pour la faire partir du jour de votre publication~:
+\section{Étape facultative — Choisir la date de lancement}
+La dérive part d'une date inscrite dans la page, le 21~décembre 2026 à midi, heure de Paris. Pour une autre date, \emph{avant l'étape~9}~:
 \begin{enumerate}
-\item Sur la page du dépôt, onglet \bouton{Code}, cliquez sur le fichier \texttt{index.html}.
-\item Cliquez sur l'icône en forme de crayon (\bouton{Edit this file}), en haut à droite du fichier.
-\item Cliquez dans le texte, appuyez sur Ctrl+F (Cmd+F sur Mac) et cherchez \texttt{const ORIGINE}.
-\item Sur cette ligne, remplacez la date \texttt{2026-12-07T11:00:00Z} par la vôtre, au même format. L'heure est en temps universel~: une heure de moins que Paris en hiver, deux de moins en été. Ne touchez à rien d'autre.
-\item Cliquez sur le bouton vert \bouton{Commit changes\ldots}, puis de nouveau sur \bouton{Commit changes}.
+\item Sur la page du dépôt, onglet \bouton{Code}, cliquez sur le fichier \texttt{index.html}, puis sur le crayon (\bouton{Edit this file}).
+\item Cherchez \texttt{const ORIGINE} (Ctrl+F, ou Cmd+F) et remplacez la date \texttt{2026-12-21T11:00:00Z} par la vôtre, au même format, en temps universel~: une heure de moins que Paris en hiver, deux de moins en été. Ne touchez à rien d'autre.
+\item \bouton{Commit changes\ldots}, puis \bouton{Commit changes}.
 \end{enumerate}
-La page publique se met à jour en quelques minutes.
+Le monde commence à s'écrire dans le dépôt quarante-huit heures avant cette date, dès que la collecte en traite la première heure~; à partir de là, la collecte refuse tout changement de la date. Pour avoir le vent de toutes les heures, lancez la première collecte au plus tard un jour après ce début.
 
 \section{Ce qui se passe ensuite, tout seul}
 \begin{itemize}
-\item \textbf{Chaque heure} (à la septième minute, heure universelle), la collecte dépose les données de l'heure écoulée, et la page se republie.
+\item \textbf{Chaque heure} (à la septième minute, heure universelle), la collecte dépose les données de l'heure écoulée et avance le monde, et la page se republie~; l'enregistreur ajoute une ligne à la branche \texttt{archive}.
 \item \textbf{Chaque jour}, peu après minuit à Paris, le journal d'exécution paraît dans \texttt{pieces/}, et le paquet de \texttt{doc} est refait.
+\item \textbf{Après un effondrement} (jamais avant un an), la tâche \bouton{Origine d'une ère} rend l'image du moment de la chute, après contrôle.
 \item \textbf{Vous n'avez rien à faire.} Pour vérifier, onglet \bouton{Actions}~: les coches vertes s'accumulent.
 \end{itemize}
 
@@ -179,13 +167,13 @@ La page publique se met à jour en quelques minutes.
 Ce que vous voyez & Ce qu'il faut faire \\
 \midrule
 \endhead
-GitHub refuse l'envoi et parle de trop nombreux fichiers & Vous avez glissé plus de cent fichiers. Rechargez la page et glissez un seul lot. \\
-L'envoi reste bloqué & Rechargez la page et renvoyez le même lot~: renvoyer un fichier identique ne fait aucun dégât. \\
-Les fichiers arrivent sans leurs dossiers & Changez de navigateur (Chrome ou Edge), puis renvoyez le lot. \\
+GitHub refuse l'envoi et parle de trop nombreux fichiers & Vous avez glissé plus de cent fichiers. Rechargez la page et glissez un groupe plus petit. \\
+L'envoi reste bloqué & Rechargez la page et renvoyez le même groupe~: renvoyer un fichier identique ne fait aucun dégât. \\
+Les fichiers arrivent sans leurs dossiers & Changez de navigateur (Chrome ou Edge), puis renvoyez le groupe. \\
 Il n'y a pas de bouton \bouton{Add file} & Vous n'êtes pas connecté, ou le dépôt n'est pas sur votre compte~: vérifiez l'image de profil en haut à droite. \\
-La page publique affiche «~404~» & Attendez cinq minutes et rechargez. Sinon, refaites l'étape~7 et vérifiez que \bouton{main} et \bouton{/ (root)} sont choisis, et que \texttt{index.html} est bien à la racine du dépôt, pas dans un dossier \texttt{lot-01}. \\
+La page publique affiche «~404~» & Attendez cinq minutes et rechargez. Sinon, refaites l'étape~7 et vérifiez que \bouton{main} et \bouton{/ (root)} sont choisis, et que \texttt{index.html} est bien à la racine du dépôt, pas dans un dossier \texttt{simplexe-i-2.0.1}. \\
 La rubrique Pages demande une formule payante & Le dépôt est privé~: rendez-le public (étape~2). \\
-L'onglet \bouton{Actions} ne montre aucune tâche & Les deux fichiers de l'étape~6 sont mal nommés ou mal placés~: ils doivent être dans \texttt{.github/workflows/}. \\
+L'onglet \bouton{Actions} ne montre aucune tâche & Les trois fichiers de l'étape~6 sont mal nommés ou mal placés~: ils doivent être dans \texttt{.github/workflows/}. \\
 Une croix rouge dans \bouton{Actions} & Refaites l'étape~8, puis relancez la tâche (étape~9). \\
 La musique ne démarre pas & Cliquez une fois sur l'image (le navigateur exige un geste) et vérifiez que le son de l'ordinateur est allumé. \\
 Les tâches se sont arrêtées après deux mois & Onglet \bouton{Actions}, cliquez sur la tâche, puis sur \bouton{Enable workflow}. Le journal d'exécution les réactive normalement tout seul. \\

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="432" viewBox="0 0 560 432" font-family="EB Garamond, Garamond, serif">
+<defs><marker id="p" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0.8 L7.5,4 L0,7.2" fill="none" stroke="#555" stroke-width="1"/></marker></defs>
+<text x="98.0" y="22.0" font-size="10.5" text-anchor="middle" fill="#222">Donnée</text>
+<text x="188.0" y="22.0" font-size="10.5" text-anchor="start" fill="#222">Dans l'image</text>
+<text x="434.0" y="22.0" font-size="10.5" text-anchor="start" fill="#222">Dans le son</text>
+<rect x="34" y="38" width="128" height="30" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="56.6" font-size="10.5" text-anchor="middle" fill="#222">vitesse v</text>
+<path d="M162.0,53.0 L182.0,53.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="50.6" font-size="9.3" text-anchor="start" fill="#222">torsion de la brume ; dérive des flambettes ;</text>
+<text x="188.0" y="61.8" font-size="9.3" text-anchor="start" fill="#222">amplitude du mouvement des blocs</text>
+<text x="434.0" y="56.2" font-size="9.3" text-anchor="start" fill="#222">tempo</text>
+<line x1="34" y1="70" x2="552" y2="70" stroke="#DDD" stroke-width="0.5"/>
+<rect x="34" y="72" width="128" height="22" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="86.6" font-size="10.5" text-anchor="middle" fill="#222">densité n</text>
+<path d="M162.0,83.0 L182.0,83.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="86.2" font-size="9.3" text-anchor="start" fill="#222">opacité de la brume</text>
+<text x="434.0" y="86.2" font-size="9.3" text-anchor="start" fill="#222">densité des phrases</text>
+<line x1="34" y1="96" x2="552" y2="96" stroke="#DDD" stroke-width="0.5"/>
+<rect x="34" y="98" width="128" height="22" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="112.6" font-size="10.5" text-anchor="middle" fill="#222">température T</text>
+<path d="M162.0,109.0 L182.0,109.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="112.2" font-size="9.3" text-anchor="start" fill="#222">seuil du voile</text>
+<text x="434.0" y="112.2" font-size="9.3" text-anchor="start" fill="#888">—</text>
+<line x1="34" y1="122" x2="552" y2="122" stroke="#DDD" stroke-width="0.5"/>
+<rect x="34" y="124" width="128" height="22" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="138.6" font-size="10.5" text-anchor="middle" fill="#222">Bz</text>
+<path d="M162.0,135.0 L182.0,135.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="138.2" font-size="9.3" text-anchor="start" fill="#222">dislocation de la figure</text>
+<text x="434.0" y="138.2" font-size="9.3" text-anchor="start" fill="#222">mode (avec Kp)</text>
+<line x1="34" y1="148" x2="552" y2="148" stroke="#DDD" stroke-width="0.5"/>
+<rect x="34" y="150" width="128" height="22" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="164.6" font-size="10.5" text-anchor="middle" fill="#222">By</text>
+<path d="M162.0,161.0 L182.0,161.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="164.2" font-size="9.3" text-anchor="start" fill="#222">rotation de la figure</text>
+<text x="434.0" y="164.2" font-size="9.3" text-anchor="start" fill="#888">—</text>
+<line x1="34" y1="174" x2="552" y2="174" stroke="#DDD" stroke-width="0.5"/>
+<rect x="34" y="176" width="128" height="22" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="190.6" font-size="10.5" text-anchor="middle" fill="#222">Bt</text>
+<path d="M162.0,187.0 L182.0,187.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="190.2" font-size="9.3" text-anchor="start" fill="#222">gros grain ; craie</text>
+<text x="434.0" y="190.2" font-size="9.3" text-anchor="start" fill="#222">filtre du bourdon</text>
+<line x1="34" y1="200" x2="552" y2="200" stroke="#DDD" stroke-width="0.5"/>
+<rect x="34" y="202" width="128" height="30" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="220.6" font-size="10.5" text-anchor="middle" fill="#222">Kp</text>
+<path d="M162.0,217.0 L182.0,217.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="220.2" font-size="9.3" text-anchor="start" fill="#222">éclat des flambettes</text>
+<text x="434.0" y="214.6" font-size="9.3" text-anchor="start" fill="#222">mode ; chien de la vielle</text>
+<text x="434.0" y="225.8" font-size="9.3" text-anchor="start" fill="#222">quand Kp atteint 4</text>
+<line x1="34" y1="234" x2="552" y2="234" stroke="#DDD" stroke-width="0.5"/>
+<rect x="34" y="246" width="128" height="30" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="258.4" font-size="10.5" text-anchor="middle" fill="#222">article le plus modifié</text>
+<text x="98.0" y="270.2" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">de l'heure → graine</text>
+<path d="M162.0,261.0 L182.0,261.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="258.6" font-size="9.3" text-anchor="start" fill="#222">la graine : nuit et couleurs, tirage du</text>
+<text x="188.0" y="269.8" font-size="9.3" text-anchor="start" fill="#222">procédé, épreuve de l'heure</text>
+<text x="434.0" y="264.2" font-size="9.3" text-anchor="start" fill="#222">tonique</text>
+<line x1="34" y1="278" x2="552" y2="278" stroke="#DDD" stroke-width="0.5"/>
+<rect x="34" y="280" width="128" height="30" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="292.4" font-size="10.5" text-anchor="middle" fill="#222">article le plus modifié</text>
+<text x="98.0" y="304.2" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">des dix dernières minutes</text>
+<path d="M162.0,295.0 L182.0,295.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="292.6" font-size="9.3" text-anchor="start" fill="#222">le foyer, lueur froide à la place</text>
+<text x="188.0" y="303.8" font-size="9.3" text-anchor="start" fill="#222">de l'article</text>
+<text x="434.0" y="298.2" font-size="9.3" text-anchor="start" fill="#888">—</text>
+<line x1="34" y1="312" x2="552" y2="312" stroke="#DDD" stroke-width="0.5"/>
+<rect x="34" y="314" width="128" height="30" rx="2" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="98.0" y="326.4" font-size="10.5" text-anchor="middle" fill="#222">chaque modification</text>
+<text x="98.0" y="338.2" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">titre, taille, robot, création</text>
+<path d="M162.0,329.0 L182.0,329.0" fill="none" stroke="#555" stroke-width="0.7" marker-end="url(#p)"/>
+<text x="188.0" y="326.6" font-size="9.3" text-anchor="start" fill="#222">une miniature d'épreuve à la place</text>
+<text x="188.0" y="337.8" font-size="9.3" text-anchor="start" fill="#222">de l'article (mémoire de l'heure)</text>
+<text x="434.0" y="332.2" font-size="9.3" text-anchor="start" fill="#222">une clochette</text>
+<line x1="34" y1="346" x2="552" y2="346" stroke="#DDD" stroke-width="0.5"/>
+<line x1="422" y1="30" x2="422" y2="346" stroke="#DDD" stroke-width="0.5"/>
+<text x="14" y="135.0" font-size="9.5" text-anchor="middle" fill="#222" font-style="italic" transform="rotate(-90 14 135.0)">NOAA SWPC</text>
+<line x1="22" y1="39" x2="22" y2="231" stroke="#888" stroke-width="0.6"/>
+<text x="14" y="295.0" font-size="9.5" text-anchor="middle" fill="#222" font-style="italic" transform="rotate(-90 14 295.0)">Wikipédia</text>
+<line x1="22" y1="247" x2="22" y2="343" stroke="#888" stroke-width="0.6"/>
+<rect x="34" y="360" width="518" height="40" rx="2" fill="none" stroke="#555" stroke-width="0.7" stroke-dasharray="3 2"/>
+<text x="293.0" y="371.2" font-size="10.5" text-anchor="middle" fill="#222">Sans donnée externe</text>
+<text x="293.0" y="383.0" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">courbe de Peano, procédé simplexe, mille épreuves, image d'origine, corpus de Fadette ;</text>
+<text x="293.0" y="395.4" font-size="8.8" text-anchor="middle" fill="#444" font-style="italic">soleil de Nohant (calculé) ; inclinaison et orientation du terminal</text>
+<rect x="10" y="415" width="14" height="9" rx="1.5" fill="#E9EBEF" stroke="#555" stroke-width="0.7"/>
+<text x="29.0" y="422.0" font-size="8.8" text-anchor="start" fill="#444" font-style="italic">appel de données externes</text>
+<rect x="132.316125" y="415" width="14" height="9" rx="1.5" fill="none" stroke="#555" stroke-width="0.7" stroke-dasharray="3 2"/>
+<text x="151.3" y="422.0" font-size="8.8" text-anchor="start" fill="#444" font-style="italic">sans donnée externe</text>
+</svg>
