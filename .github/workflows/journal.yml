@@ -48,7 +48,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for w in enregistrer.yml journal.yml; do gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${w}/enable" || true; done
+          for w in enregistrer.yml journal.yml origine.yml; do gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${w}/enable" || true; done
 
       - uses: actions/checkout@v4
         if: steps.besoin.outputs.composer == 'oui'
@@ -63,6 +63,23 @@ jobs:
         run: |
           if git fetch --depth=1 origin archive; then git worktree add ../archive FETCH_HEAD; else echo "pas encore d'archive"; mkdir -p ../archive; fi
 
+      - name: Lire la première dérive
+        if: steps.besoin.outputs.composer == 'oui'
+        run: |
+          # son dépôt est conservé dans depot/archives (cinq fichiers zip) ; le premier contient son archive heure par heure
+          # (dossier branche-archive) et le registre de ses éditions, qui ne changent plus
+          mkdir -p pd premiere
+          unzip -q -o depot/archives/simplexe-i-premiere-derive-1.zip -d pd || true
+          if [ -d pd/branche-archive ]; then rm -rf premiere; mv pd/branche-archive premiere; fi
+          cp pd/simplexe-I-main/pieces/editions/editions.json editions-premiere.json 2>/dev/null || echo "[]" > editions-premiere.json
+          # sa branche, renommée archive-premiere-derive lors de la réédition, la prolonge jusqu'à sa clôture (si elle existe)
+          if (cd depot && git fetch --depth=1 origin archive-premiere-derive); then
+            (cd depot && git worktree add ../premiere-branche FETCH_HEAD) || mkdir -p premiere-branche
+          else
+            mkdir -p premiere-branche
+            echo "pas de branche archive-premiere-derive : la première dérive s'arrête à la photographie des fichiers zip"
+          fi
+
       - name: Installer XeLaTeX
         if: steps.besoin.outputs.composer == 'oui'
         run: |
@@ -74,7 +91,8 @@ jobs:
         run: |
           FORCER=""; [ "${{ inputs.forcer }}" = "true" ] && FORCER="--forcer"
           python3 depot/outils/journal.py --archive archive --pieces depot/pieces $FORCER \
-            --depot "https://github.com/${GITHUB_REPOSITORY}/blob/archive/"
+            --depot "https://github.com/${GITHUB_REPOSITORY}/blob/archive/" --monde depot/monde \
+            --premiere-derive premiere --premiere-branche premiere-branche --editions-premiere editions-premiere.json
 
       - name: Publier
         if: steps.besoin.outputs.composer == 'oui'
