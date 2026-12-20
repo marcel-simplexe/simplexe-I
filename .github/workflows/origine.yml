@@ -1,0 +1,81 @@
+# Origine des ères de Simplexe I (Marcel Simplexe). Après un effondrement, l'image du monde au moment de la chute devient
+# l'origine de l'ère suivante : la page elle-même la rend, dans un navigateur sans écran, à l'instant de la chute
+# (rendre_origine.py), et l'image est déposée dans origine/. La tâche se lance après chaque collecte et toutes les six
+# heures en secours ; elle regarde d'abord le registre et ne fait rien s'il n'y a pas d'origine à rendre.
+# Une origine n'est déposée qu'après contrôle (relevé de la page, instant, image) ; en cas d'échec, rien n'est publié
+# ni inscrit, le diagnostic est gardé comme artefact de la tâche, et le lancement suivant réessaie. Une origine
+# déposée n'est jamais remplacée.
+name: Origine d'une ère
+
+on:
+  workflow_run:
+    workflows: ["Enregistrer l'heure"]
+    types: [completed]
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: origine
+  cancel-in-progress: false
+
+jobs:
+  rendre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: depot
+          fetch-depth: 30
+
+      - name: Y a-t-il une origine à rendre ?
+        id: besoin
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, pathlib
+          try: reg = json.loads(pathlib.Path("depot/monde/effondrements.json").read_text())["effondrements"]
+          except Exception: reg = []
+          try: faites = {o.get("effondrement", o.get("numero")) for o in json.loads(pathlib.Path("depot/monde/origines.json").read_text())["origines"]}
+          except Exception: faites = set()
+          manque = [x for x in reg if x["numero"] not in faites]
+          print("rendre=oui" if manque else "rendre=non")
+          EOF
+
+      - name: Installer le navigateur
+        if: steps.besoin.outputs.rendre == 'oui'
+        run: |
+          pip install -q playwright pillow
+          python3 -m playwright install --with-deps chromium
+
+      - name: Rendre
+        if: steps.besoin.outputs.rendre == 'oui'
+        run: |
+          python3 -m http.server 8000 --directory depot > /dev/null 2>&1 &
+          sleep 2
+          python3 depot/outils/rendre_origine.py depot --adresse http://localhost:8000/ --diagnostic diagnostic-origine
+
+      - name: Garder le diagnostic
+        if: failure() && steps.besoin.outputs.rendre == 'oui'
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-origine
+          path: diagnostic-origine
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Publier
+        if: steps.besoin.outputs.rendre == 'oui'
+        working-directory: depot
+        run: |
+          git config user.name "Marcel Simplexe"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add origine monde
+          if git diff --cached --quiet; then echo "aucune origine nouvelle"; exit 0; fi
+          git commit -q -m "Origine d'une ère nouvelle"
+          for i in 1 2 3 4 5; do git push && exit 0; sleep $((i * 10)); git fetch --depth=30 origin main && git rebase origin/main; done
+          exit 1
