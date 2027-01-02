@@ -75,5 +75,12 @@
   "a": "2026-12-31",
   "heures": 247,
   "compositeur": "journal.py 2.4.0"
+ },
+ {
+  "date": "2027-01-02",
+  "de": "2026-12-21",
+  "a": "2027-01-01",
+  "heures": 275,
+  "compositeur": "journal.py 2.4.0"
  }
 ]
